@@ -1,5 +1,7 @@
 # === Runtime ===
-OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
+#OLLAMA_URL=https://ollama.com
+OLLAMA_URL=127.0.0.1:57519
+#OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
 TIMEOUT="${TIMEOUT:-30}"
 
 # === LLM provider ===
@@ -16,7 +18,7 @@ TIMEOUT="${TIMEOUT:-30}"
 LLM_PROVIDER="${LLM_PROVIDER:-ollama}"
 LLM_MODEL="${LLM_MODEL:-}"
 LLM_BASE_URL="${LLM_BASE_URL:-}"
-LLM_API_KEY="${LLM_API_KEY:-}"
+LLM_API_KEY=adfc2e4c15a842998f3f837d419404fd.oIzrmTAaN5mlL67Y0zr-uoef
 LLM_CHAT_URL="${LLM_CHAT_URL:-}"
 LLM_AUTH_HEADER="${LLM_AUTH_HEADER:-Authorization}"
 LLM_AUTH_SCHEME="${LLM_AUTH_SCHEME-Bearer}"
@@ -30,7 +32,8 @@ SANDBOX_DIR="$CONTEXT/.state/sandbox"
 
 # === Model tiers (right-size: dumbest by default) ===
 DUMMY_MODEL="smollm2:135m"       # no logic, quick summary
-BASIC_MODEL="qwen3:0.6b"         # digesting
+BASIC_MODEL="glm-5.3-flash:cloud"         # digesting
+#BASIC_MODEL="qwen3:0.6b"         # digesting
 MEDIUM_MODEL="qwen3-coder:1.5b"  # code
 DUMMY_SIZE=64
 BASIC_SIZE=256
