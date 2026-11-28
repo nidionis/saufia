@@ -98,8 +98,12 @@ agent::load() {
   fi
 
   if [[ -z "${AGENT_MODEL_OVERRIDE+x}" ]]; then
-    AGENT_MODEL_OVERRIDE="${AGENT_MODEL:-}"
+    AGENT_MODEL_OVERRIDE="${AGENT_MODEL:-${LLM_MODEL:-}}"
     export AGENT_MODEL_OVERRIDE
+  fi
+  if [[ -z "${AGENT_PROVIDER_OVERRIDE+x}" ]]; then
+    AGENT_PROVIDER_OVERRIDE="${AGENT_PROVIDER:-}"
+    export AGENT_PROVIDER_OVERRIDE
   fi
 
   export AGENT_DIR="$dir"
@@ -113,16 +117,22 @@ agent::load() {
   AGENT_SCRIPT_ONLY=""
   AGENT_ROOT=""
   AGENT_NO_AI=""
+  AGENT_PROVIDER=""
   AGENT_THOUGHT=""
-  AGENT_MODEL="${AGENT_MODEL_OVERRIDE:-${RIGHT_SIZE_MODEL:-${MODEL:-qwen3:0.6b}}}"
+  AGENT_MODEL="${AGENT_MODEL_OVERRIDE:-${LLM_MODEL:-${RIGHT_SIZE_MODEL:-${MODEL:-qwen3:0.6b}}}}"
   unset AGENT_TEMPERATURE AGENT_TOP_P AGENT_TOP_K AGENT_NUM_PREDICT \
-        AGENT_MIROSTAT AGENT_SEED
+        AGENT_MIROSTAT AGENT_SEED AGENT_BASE_URL AGENT_CHAT_URL \
+        AGENT_API_KEY AGENT_AUTH_HEADER AGENT_AUTH_SCHEME \
+        AGENT_MAX_TOKENS_FIELD AGENT_TIMEOUT
 
   local _allexport=0
   [[ "$-" == *a* ]] && _allexport=1
   set -a
   scope::load "$dir"
   (( _allexport )) || set +a
+  # Global env/config overrides win over per-agent model/provider choices.
+  [[ -n "${AGENT_MODEL_OVERRIDE:-}" ]] && AGENT_MODEL="$AGENT_MODEL_OVERRIDE"
+  [[ -n "${AGENT_PROVIDER_OVERRIDE:-}" ]] && AGENT_PROVIDER="$AGENT_PROVIDER_OVERRIDE"
   agent::policy "$dir"
 
   AGENT_SYSTEM="$(prompt::resolve "$dir" 2>/dev/null || true)"
@@ -151,5 +161,8 @@ agent::load() {
       '$base + {($k): $v}')"
   done
   AGENT_OPTS="$opts"
-  export AGENT_SYSTEM AGENT_OPTS AGENT_MODEL
+  export AGENT_SYSTEM AGENT_OPTS AGENT_MODEL AGENT_PROVIDER
+  export AGENT_BASE_URL AGENT_CHAT_URL AGENT_API_KEY AGENT_AUTH_HEADER \
+         AGENT_AUTH_SCHEME AGENT_MAX_TOKENS_FIELD AGENT_TIMEOUT
+  export AGENT_MODEL_OVERRIDE AGENT_PROVIDER_OVERRIDE
 }

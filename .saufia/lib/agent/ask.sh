@@ -16,12 +16,12 @@ agent::ask() {
     echo "agent: '${AGENT_NAME:-?}' is script-only — use its bin/verb" >&2
     return 0
   fi
-  ollama::chat "$P" "$S" "${AGENT_OPTS:-{\}}" | llm::strip_think
+  llm::chat "$P" "$S" "${AGENT_OPTS:-{\}}"
 }
 agent::ask_if_llm() {
   local P="$1" S="${2:-${AGENT_SYSTEM:-}}"
   if [[ "${DOC_USE_LLM:-0}" == "1" && "${AGENT_NO_AI:-0}" != "1" ]]; then
-    ollama::chat "$P" "$S" "${AGENT_OPTS:-{\}}" | llm::strip_think
+    llm::chat "$P" "$S" "${AGENT_OPTS:-{\}}"
     return 0
   fi
   printf '%s\n' "${S:-$P}"

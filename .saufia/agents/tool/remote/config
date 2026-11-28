@@ -1,0 +1,14 @@
+# @remote — scaffold a remote-provider agent (default: @ollama.com).
+# Deterministic: scripts/run.sh writes the agent config and stores keys outside git.
+AGENT_NO_AI=1
+AGENT_CAN_EDIT=1
+AGENT_CAN_EXEC=1
+AGENT_ROOT="$CONTEXT/agents"
+AGENT_NUM_PREDICT=$DUMMY_SIZE
+KEYTOKENS=("remote" "provider" "ollama" "cloud" "api" "agent" "create")
+
+REMOTE_DEFAULT_NAME="ollama.com"
+REMOTE_DEFAULT_PROVIDER="ollama-cloud"
+REMOTE_DEFAULT_MODEL="deepseek-v4.1-flash"
+REMOTE_DEFAULT_FAMILY="chat"
+REMOTE_ENV_FILE="$CONTEXT/.env"

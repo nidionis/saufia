@@ -1,6 +1,27 @@
 # === Runtime ===
-OLLAMA_URL=http://127.0.0.1:11434
-TIMEOUT=30
+OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
+TIMEOUT="${TIMEOUT:-30}"
+
+# === LLM provider ===
+# Local Ollama (default) needs no key. Hosted providers use an OpenAI-compatible API.
+# Built-ins: ollama ollama-cloud openai anthropic openrouter groq mistral
+#            deepseek xai together fireworks cerebras gemini any custom
+#   LLM_PROVIDER=ollama-cloud   OLLAMA_API_KEY=...
+#   LLM_PROVIDER=openai         OPENAI_API_KEY=...
+#   LLM_PROVIDER=any            LLM_BASE_URL=https://host/v1 LLM_API_KEY=...
+# Keys may also live in .saufia/.env (gitignored) or LLM_ENV_FILE=/path/to/keys.
+# LLM_MODEL (or AGENT_MODEL) overrides every agent's model when set.
+# A model can choose its provider: AGENT_MODEL="openai:gpt-4o-mini"
+# Azure-style auth: LLM_AUTH_HEADER=api-key LLM_AUTH_SCHEME= LLM_CHAT_URL=...
+LLM_PROVIDER="${LLM_PROVIDER:-ollama}"
+LLM_MODEL="${LLM_MODEL:-}"
+LLM_BASE_URL="${LLM_BASE_URL:-}"
+LLM_API_KEY="${LLM_API_KEY:-}"
+LLM_CHAT_URL="${LLM_CHAT_URL:-}"
+LLM_AUTH_HEADER="${LLM_AUTH_HEADER:-Authorization}"
+LLM_AUTH_SCHEME="${LLM_AUTH_SCHEME-Bearer}"
+LLM_MAX_TOKENS_FIELD="${LLM_MAX_TOKENS_FIELD:-max_tokens}"
+LLM_TIMEOUT="${LLM_TIMEOUT:-${TIMEOUT:-30}}"
 
 # === Layout ===
 LAB_DIR="$CONTEXT/.lab"
@@ -11,10 +32,10 @@ SANDBOX_DIR="$CONTEXT/.state/sandbox"
 DUMMY_MODEL="smollm2:135m"       # no logic, quick summary
 BASIC_MODEL="qwen3:0.6b"         # digesting
 MEDIUM_MODEL="qwen3-coder:1.5b"  # code
-RIGHT_SIZE_MODEL="${RIGHT_SIZE_MODEL:-$DUMMY_MODEL}"
 DUMMY_SIZE=64
 BASIC_SIZE=256
 SMALL_MODEL="$BASIC_MODEL"       # compatibility alias
+RIGHT_SIZE_MODEL=$BASIC_MODEL
 MODEL="${MODEL:-$RIGHT_SIZE_MODEL}"
 
 # === Consolidation ===

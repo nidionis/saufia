@@ -1,0 +1,5 @@
+Create a remote-provider agent.
+Usage: saufia @remote "name=ollama.com provider=ollama-cloud model=deepseek-v4.1-flash"
+       saufia @remote "name=myagent provider=any model=glm-4.6 base=https://host/v1"
+       saufia @remote "name=myagent provider=any model=... base=... key=... force=1"
+The key is stored in .saufia/.env (gitignored), never in the agent config.
