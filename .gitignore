@@ -1,7 +1,3 @@
-__pycache__/
-*.py[cod]
-.saufia/.state/
-.saufia/.lab/
-.sandbox/
+.thought/
 .env
-.saufia/.env
+*.tmp

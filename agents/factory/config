@@ -1,0 +1,3 @@
+# factory — creates new agents from parameters.
+TRIGGERS=("make" "create" "new" "agent" "scaffold")
+FACTORY_ROOT="$CONTEXT/agents"

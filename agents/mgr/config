@@ -1,0 +1,3 @@
+# mgr — manager factory. Creates agents that dispatch to sub-agents via triggers.
+TRIGGERS=("manager" "mgr" "dispatch" "route" "orchestrate")
+MGR_ROOT="$CONTEXT/agents"

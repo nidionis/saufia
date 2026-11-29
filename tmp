@@ -1,8 +1,0 @@
-{
-	"model": "qwen3:0.6b",
-	"messages": [{
-		"role": "system",
-		"content": "write a sentence in french like bonjour"
-	}],
-	"max_tokens": 512
-}
