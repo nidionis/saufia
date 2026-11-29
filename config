@@ -1,0 +1,9 @@
+ADDRESS=127.0.0.1
+PORT=11434
+OLLAMA_PATH=v1/chat/completions
+MODEL=qwen3:0.6b
+ROLE="system"
+MAX_TOKENS=512
+CONTEXT=.context
+PROMPT="$(<$CONTEXT/sessions/running/last_prompt.txt)"
+TOKEN_MAX=50

@@ -1,0 +1,8 @@
+{
+	"model": "qwen3:0.6b",
+	"messages": [{
+		"role": "",
+		"content": ""
+	}],
+	"max_tokens": 
+}
