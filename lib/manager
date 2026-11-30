@@ -1,0 +1,6 @@
+# stdin -> chaque sous-agent de AGENTS -> texte formaté pour l'appelant.
+# Config : AGENTS=(...) relatifs au manager, FORMAT.
+read -rd '' IN || true
+for A in "${AGENTS[@]}"; do
+  printf "$FORMAT" "$A" "$("$SAUFIA/bin/saufia" "$NAME/$A" <<<"$IN")"
+done

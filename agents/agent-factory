@@ -1,2 +1,0 @@
-SCRIPT=factory
-TEMPLATE=(". \"\$SAUFIA/agents/ask\"")

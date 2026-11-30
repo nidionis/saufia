@@ -1,0 +1,6 @@
+# stdin : 1re ligne = chemin du nouvel agent, reste = env ajouté au template.
+# Config : TEMPLATES (dossier), TEMPLATE (nom).
+read -r NEW
+cp -r "$TEMPLATES/$TEMPLATE" "$SAUFIA/agents/$NEW"
+cat >>"$SAUFIA/agents/$NEW/env"
+echo "$NEW"

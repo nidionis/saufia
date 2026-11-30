@@ -1,5 +1,0 @@
-# stdin -> chaque agent de AGENTS -> texte formaté pour l'appelant. Config : AGENTS FORMAT
-read -rd '' IN || true
-for A in "${AGENTS[@]}"; do
-  printf "$FORMAT" "$A" "$("$SAUFIA/bin/saufia" "$A" <<<"$IN")"
-done

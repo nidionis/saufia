@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Teste factories + manager sans LLM, dans un dossier temporaire.
+# Factories, héritage (le plus profond écrase) et manager, sans LLM.
 set -euo pipefail
 export SAUFIA=$(mktemp -d)
-cp -r "$(dirname "$0")"/{bin,agents,scripts} "$SAUFIA"
+cp -r "$(dirname "$0")"/{bin,lib,agents} "$SAUFIA"
 S=$SAUFIA/bin/saufia
-printf 'up\nSCRIPT=shell\nCMD=(tr a-z A-Z)\n' | "$S" agent-factory
-printf 'rot\nSCRIPT=shell\nCMD=(tr a-z n-za-m)\n' | "$S" agent-factory
-printf 'team\nAGENTS=(up rot)\n' | "$S" manager-factory
-printf 'boss\nAGENTS=(team)\n' | "$S" manager-factory
-diff <("$S" boss <<<abc) <(printf '## team\n## up\nABC\n\n## rot\nnop\n\n')
+printf 'team\nAGENTS=(up rot)\nCMD=(tr a-z A-Z)\n' | "$S" factory/manager
+printf 'team/up\nRUN=shell\n' | "$S" factory/agent
+printf 'team/rot\nRUN=shell\nCMD=(tr a-z n-za-m)\n' | "$S" factory/agent
+mkdir "$SAUFIA/agents/team/up/prompts" && echo "q:" >"$SAUFIA/agents/team/up/prompts/pre"
+diff <("$S" team <<<abc) <(printf '## up\nQ:\nABC\n\n## rot\nnop\n\n')
 echo OK

@@ -1,2 +1,0 @@
-SCRIPT=factory
-TEMPLATE=("SCRIPT=manager" "FORMAT='## %s\n%s\n\n'")

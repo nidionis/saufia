@@ -1,28 +1,47 @@
 # saufia
 
-Tout est agent. Un agent = une config bash (`agents/NOM`) qui désigne un
-script (`scripts/SCRIPT`). Lancer un agent = charger sa config, sourcer son script.
+Tout est agent. Un agent est un dossier sous `agents/` :
 
-```bash
-saufia NOM [ARGS] < stdin
+```
+AGENT/
+  env              config bash (variables, listes)
+  prompts/pre      texte émis dans BEGIN
+  prompts/post     texte émis dans END
+  prompts/system   prompt système
+  script.gawk      (ou script.awk) formate stdin en prompt ; system() autorisé
+  templates/       agents modèles (copiés par une factory)
+  SOUS-AGENT/      agents enfants
 ```
 
-| script    | rôle                                         | config            |
-|-----------|----------------------------------------------|-------------------|
-| `llm`     | stdin → LLM (API Ollama) → stdout            | `HOST MODEL SYSTEM` |
-| `shell`   | stdin → commande → stdout                    | `CMD=(...)`       |
-| `manager` | stdin → chaque agent → texte pour l'appelant | `AGENTS=(...) FORMAT` |
-| `factory` | stdin (nom + config) → nouvel agent          | `TEMPLATE=(...)`  |
+```bash
+saufia chemin/vers/agent < stdin
+```
 
-`agent-factory` et `manager-factory` sont eux-mêmes des agents :
+`bin/saufia` charge chaque niveau, de `agents/` jusqu'à l'agent : `env` est
+sourcé, puis `prompts/*` et `script.*` sont indexés par nom. Le plus profond
+écrase le plus haut. Un import explicite dans un `env` (`. "$D/../x/env"`)
+s'applique à sa position. `$D` vaut le dossier en cours de chargement, ce qui
+donne une portée aux chemins. Le script formate stdin (`awk -v PRE -v POST`,
+l'interpréteur est l'extension), puis le résultat passe à `lib/$RUN`.
+
+| lib       | rôle                                            | config                |
+|-----------|-------------------------------------------------|-----------------------|
+| `llm`     | prompt → Ollama → stdout                        | `HOST MODEL`, `system` |
+| `shell`   | prompt → commande → stdout                      | `CMD=(...)`           |
+| `manager` | prompt → chaque sous-agent → texte pour l'appelant | `AGENTS=(...) FORMAT` |
+| `factory` | stdin (chemin + env) → copie d'un template      | `TEMPLATES TEMPLATE`  |
+
+Les factories sont des agents : `factory/agent` et `factory/manager` héritent
+de `factory/env` (`RUN=factory`, `TEMPLATES=$D/templates`) et ne fixent que
+`TEMPLATE`.
 
 ```bash
-printf 'critique\nSYSTEM="Critique ce texte."\n' | saufia agent-factory
-printf 'resume\nSYSTEM="Résume ce texte."\n'     | saufia agent-factory
-printf 'equipe\nAGENTS=(resume critique)\n'      | saufia manager-factory
+printf 'equipe\nAGENTS=(resume critique)\n' | saufia factory/manager
+printf 'equipe/resume\n'                     | saufia factory/agent
+printf 'equipe/critique\n'                   | saufia factory/agent
+echo "Résume."  > agents/equipe/resume/prompts/system   # (mkdir prompts)
 saufia equipe < note.md
 ```
 
-Règles : une fonction = config + script, au plus une boucle, `read` pour stdin,
-listes et variables plutôt que `case`, pas de parsing (JSON délégué à `jq`).
-Dépendances : bash, curl, jq. Tests : `./test.sh`.
+Les enfants héritent de tout, y compris `RUN` : les templates le redéclarent.
+Dépendances : bash, awk/gawk, curl, jq. Tests : `./test.sh`.

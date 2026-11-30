@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# saufia AGENT [ARGS] < STDIN : charge la config de l'agent, lance son script.
+# saufia CHEMIN/AGENT < stdin
+# Charge chaque niveau de agents/ jusqu'à l'agent (le plus profond écrase),
+# formate stdin avec le script awk/gawk, puis lance lib/$RUN.
 set -euo pipefail
+shopt -s nullglob
 export SAUFIA=${SAUFIA:-$(dirname "$(dirname "$(realpath "$0")")")}
-. "$SAUFIA/agents/$1"
-shift
-. "$SAUFIA/scripts/$SCRIPT" "$@"
+declare -A P
+NAME=$1
+D=$SAUFIA/agents
+. "$SAUFIA/lib/load" "$D"
+IFS=/ read -ra PARTS <<<"$NAME"
+for X in "${PARTS[@]}"; do D+=/$X; . "$SAUFIA/lib/load" "$D"; done
+"${P[script]##*.}" -v PRE="${P[pre]}" -v POST="${P[post]}" -f "${P[script]}" |
+  . "$SAUFIA/lib/$RUN"
