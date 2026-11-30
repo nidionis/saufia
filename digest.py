@@ -230,16 +230,15 @@ def _prank(sim: list[list[float]], damping: float = 0.85,
     if count == 0:
         return []
     scores = [1.0 / count] * count
+    row_sums = [sum(row) - row[j] for j, row in enumerate(sim)]
     for _ in range(iterations):
         new_scores = [0.0] * count
         for i in range(count):
             incoming = 0.0
             for j in range(count):
-                if i == j:
+                if i == j or row_sums[j] <= 0:
                     continue
-                row_sum = sum(sim[j]) - sim[j][j]
-                if row_sum > 0:
-                    incoming += (sim[j][i] / row_sum) * scores[j]
+                incoming += (sim[j][i] / row_sums[j]) * scores[j]
             new_scores[i] = (1 - damping) / count + damping * incoming
         if sum(abs(new_scores[i] - scores[i]) for i in range(count)) < tolerance:
             scores = new_scores
@@ -330,6 +329,14 @@ def walk(root: Path) -> Iterator[Path]:
 def densify(cfg: Config, force: bool = False) -> dict:
     tok = Tok(lang=cfg.lang)
     cfg.corpus_root.mkdir(parents=True, exist_ok=True)
+    manifest_path = cfg.corpus_root / ".digest_manifest.json"
+    previous: dict = {}
+    if manifest_path.exists():
+        try:
+            previous = json.loads(
+                manifest_path.read_text(encoding="utf-8")).get("files", {})
+        except (json.JSONDecodeError, OSError):
+            previous = {}
     manifest = {
         "version": 2,
         "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -337,17 +344,23 @@ def densify(cfg: Config, force: bool = False) -> dict:
                    "lang": cfg.lang, "lambda_mmr": cfg.lambda_mmr},
         "files": {},
     }
-    stats = {"processed": 0, "skipped": 0, "errors": 0}
+    stats = {"processed": 0, "skipped": 0, "errors": 0, "removed": 0}
+    expected: set[Path] = set()
     for source in walk(cfg.source_root):
         rel = source.relative_to(cfg.source_root)
         destination = cfg.corpus_root / rel.parent / f"{rel.name}.digest"
         destination.parent.mkdir(parents=True, exist_ok=True)
         if (not force and destination.exists()
                 and destination.stat().st_mtime > source.stat().st_mtime):
+            expected.add(destination)
             stats["skipped"] += 1
+            old = previous.get(str(rel), {})
+            metadata = {key: value for key, value in old.items()
+                        if key not in ("digest_path", "status")}
             manifest["files"][str(rel)] = {
                 "digest_path": str(destination.relative_to(cfg.corpus_root)),
                 "status": "cached",
+                **metadata,
             }
             continue
         try:
@@ -355,6 +368,7 @@ def densify(cfg: Config, force: bool = False) -> dict:
             if len(text.strip()) < 50:
                 stats["skipped"] += 1
                 continue
+            expected.add(destination)
             compressed, metadata = digest(text, cfg, tok)
             destination.write_text(compressed, encoding="utf-8")
             manifest["files"][str(rel)] = {
@@ -366,8 +380,12 @@ def densify(cfg: Config, force: bool = False) -> dict:
         except Exception as error:
             stats["errors"] += 1
             manifest["files"][str(rel)] = {"status": "error", "msg": str(error)}
+    for stale in cfg.corpus_root.rglob("*.digest"):
+        if stale not in expected:
+            stale.unlink()
+            stats["removed"] += 1
     manifest["stats"] = stats
-    (cfg.corpus_root / ".digest_manifest.json").write_text(
+    manifest_path.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
@@ -452,9 +470,17 @@ class Router:
         return "\n\n".join(parts)
 
 
+def _base_url(host: str) -> str:
+    host = host.rstrip("/")
+    if host.startswith(("http://", "https://")):
+        return host
+    return f"http://{host}"
+
+
 def llm_chat(cfg: Config, messages: list[dict]) -> str:
+    base = _base_url(cfg.llm_host)
     if cfg.llm_api == "openai":
-        url = f"http://{cfg.llm_host}/v1/chat/completions"
+        url = f"{base}/v1/chat/completions"
         body = {"model": cfg.llm_model, "messages": messages,
                 "temperature": cfg.llm_temperature, "top_p": cfg.llm_top_p,
                 "max_tokens": cfg.llm_max_tokens}
@@ -462,7 +488,7 @@ def llm_chat(cfg: Config, messages: list[dict]) -> str:
         if cfg.llm_api_key:
             headers["Authorization"] = "Bearer " + cfg.llm_api_key
     else:
-        url = f"http://{cfg.llm_host}/api/chat"
+        url = f"{base}/api/chat"
         body = {"model": cfg.llm_model, "messages": messages, "stream": False,
                 "options": {"temperature": cfg.llm_temperature,
                             "top_p": cfg.llm_top_p, "top_k": cfg.llm_top_k,
@@ -524,7 +550,8 @@ def main():
         manifest = densify(cfg, force=args.force)
         stats = manifest["stats"]
         print(f"✓ {stats['processed']} densified, "
-              f"{stats['skipped']} cached, {stats['errors']} errors")
+              f"{stats['skipped']} skipped, {stats['errors']} errors, "
+              f"{stats['removed']} stale removed")
     elif args.cmd == "archive":
         archive_path = archive(cfg)
         print(f"✓ {archive_path} "
@@ -537,7 +564,7 @@ def main():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         files = manifest.get("files", {})
         densified = [entry for entry in files.values()
-                     if entry.get("status") == "densified"]
+                     if entry.get("status") in ("densified", "cached")]
         original = sum(entry.get("original_words", 0) for entry in densified)
         compressed = sum(entry.get("compressed_words", 0) for entry in densified)
         ratio = compressed / original if original else 0

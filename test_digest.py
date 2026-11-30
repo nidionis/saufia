@@ -79,5 +79,49 @@ class DigestTests(unittest.TestCase):
             self.assertIn("guide.md", context)
 
 
+class RegressionTests(unittest.TestCase):
+    def _cfg(self, root: Path) -> digest.Config:
+        source = root / "context"
+        source.mkdir()
+        source.joinpath("a.md").write_text(
+            "Python routing selects relevant files for each query. "
+            "The router scores digests with cosine similarity on terms. "
+            "Context is then loaded from the original source files.",
+            encoding="utf-8",
+        )
+        source.joinpath("b.md").write_text(
+            "Cooking recipes describe tomatoes, onions and garlic slowly. "
+            "Serving the meal requires warm plates and fresh bread.",
+            encoding="utf-8",
+        )
+        return digest.Config(source_root=source, corpus_root=root / "corpus",
+                             archive_dir=root / "archive", lang="en")
+
+    def test_cached_entries_keep_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = self._cfg(Path(directory))
+            first = digest.densify(cfg)
+            second = digest.densify(cfg)
+            self.assertEqual(second["files"]["a.md"]["status"], "cached")
+            self.assertEqual(second["files"]["a.md"]["original_words"],
+                             first["files"]["a.md"]["original_words"])
+
+    def test_stale_digests_are_removed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = self._cfg(Path(directory))
+            digest.densify(cfg)
+            (cfg.source_root / "b.md").unlink()
+            manifest = digest.densify(cfg)
+            self.assertEqual(manifest["stats"]["removed"], 1)
+            self.assertFalse((cfg.corpus_root / "b.md.digest").exists())
+            self.assertNotIn("b.md", manifest["files"])
+
+    def test_base_url_accepts_scheme(self):
+        self.assertEqual(digest._base_url("127.0.0.1:11434"),
+                         "http://127.0.0.1:11434")
+        self.assertEqual(digest._base_url("https://api.example.com/"),
+                         "https://api.example.com")
+
+
 if __name__ == "__main__":
     unittest.main()

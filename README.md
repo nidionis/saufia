@@ -15,3 +15,6 @@ python3 digest.py ask --route-only "question"
 Configuration is loaded in increasing priority: `/etc/digest/digest.conf`,
 `~/.config/digest/digest.conf`, `--env`/`.env/digest.env`, then environment
 variables.
+`LLM_HOST` accepts either `host:port` (HTTP is assumed) or a full URL such as
+`https://api.example.com`. Each `densify` run removes digests whose source file
+no longer exists, and cached files keep their word statistics in the manifest.
