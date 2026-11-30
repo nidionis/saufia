@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
 INPUT="$(cat)"
-NAME="$(awk '{print $1}' <<< "$INPUT")"
-TYPE="$(awk '{print $2}' <<< "$INPUT")"
-DESC="$(awk '{$1=$2="";print substr($0,3)}' <<< "$INPUT")"
+NAME="$(awk '{print $1}' <<< $INPUT)"
+TYPE="$(awk '{print $2}' <<< $INPUT)"
+DESC="$(awk '{$1=$2="";print substr($0,3)}' <<< $INPUT)"
 TYPE="${TYPE:-script}"
 DESC="${DESC:-$NAME}"
 DIR="$FACTORY_ROOT/$NAME"

@@ -14,18 +14,19 @@ INPUT="${*:-}"
 if [[ "${1:-}" == @* ]]; then
   AGENT="${1#@}"; shift
   DIR="$(agent::resolve "$AGENT")" || { echo "no agent '$AGENT'" >&2; exit 1; }
+  echo $DIR
   agent::load "$DIR"
   if [[ $# -eq 0 && -t 0 ]]; then
     cat "$DIR/config" 2>/dev/null; cat "$DIR/prompt" 2>/dev/null; exit 0
   fi
   agent::ask "$DIR" "${*:-$INPUT}"
-else
-  MATCH="$(agent::trigger "$INPUT")"
-  if [[ -n "$MATCH" ]]; then
-    DIR="$(agent::resolve "$MATCH")"
-  else
-    DIR="$CONTEXT/agents/default"
-  fi
-  agent::load "$DIR"
-  agent::ask "$DIR" "$INPUT"
+#else
+#  MATCH="$(agent::trigger "$INPUT")"
+#  if [[ -n "$MATCH" ]]; then
+#    DIR="$(agent::resolve "$MATCH")"
+#  else
+#    DIR="$CONTEXT/agents/default"
+#  fi
+#  agent::load "$DIR"
+#  agent::ask "$DIR" "$INPUT"
 fi

@@ -7,8 +7,11 @@ CHAT_PATH=api/chat
 TIMEOUT=30
 
 SAUFIA=~/.svr/saufia
+DEFAULT=default
+
 # ─── Layout ───
 CONTEXT="$SAUFIA/context"
+AGENTS="$SAUFIA/agents"
 THOUGHT_DIR="$CONTEXT/.thought"
 CONTEXT_DIR="$THOUGHT_DIR/context"
 SESSION_DIR="$THOUGHT_DIR/session"

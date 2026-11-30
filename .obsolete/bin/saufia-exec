@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-# saufia-exec — guarded code execution. Grants exec via the exec action.
-_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-: "${CONTEXT:=${SAUFIA_CTX:-$(cd "$_here" && while [[ ! -d .saufia && "$PWD" != "/" ]]; do cd ..; done && printf "%s/.saufia" "$PWD")}}"
-source "$CONTEXT/lib/init.sh"
-agent::load "exec" || exit 1
-if [[ $# -eq 0 && ! -t 0 ]]; then guard::exec "$(cat)"
-else guard::exec "$*"; fi

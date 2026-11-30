@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# [show <name>] — list agents, or dump one agent
-_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-: "${CONTEXT:=${SAUFIA_CTX:-$(cd "$_here" && while [[ ! -d .saufia && "$PWD" != "/" ]]; do cd ..; done && printf "%s/.saufia" "$PWD")}}"
-source "$CONTEXT/lib/init.sh"
-[[ "${1:-}" == show ]] && { shift; agent::show "$1"; } || agent::list
