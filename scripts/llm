@@ -1,0 +1,5 @@
+# stdin -> LLM -> stdout. Config : HOST MODEL SYSTEM
+read -rd '' PROMPT || true
+jq -n --arg model "$MODEL" --arg system "$SYSTEM" --arg prompt "$PROMPT" \
+  '{$model, $system, $prompt, stream: false}' |
+  curl -s "$HOST/api/generate" -d @- | jq -r .response

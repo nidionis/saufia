@@ -1,0 +1,5 @@
+# stdin : 1re ligne = nom, reste = config. Écrit TEMPLATE puis la config. Config : TEMPLATE
+read -r NAME
+printf '%s\n' "${TEMPLATE[@]}" > "$SAUFIA/agents/$NAME"
+cat >> "$SAUFIA/agents/$NAME"
+echo "$NAME"

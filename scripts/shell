@@ -1,0 +1,2 @@
+# stdin -> commande -> stdout. Config : CMD (liste)
+"${CMD[@]}" "$@"

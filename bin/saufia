@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# saufia AGENT [ARGS] < STDIN : charge la config de l'agent, lance son script.
+set -euo pipefail
+export SAUFIA=${SAUFIA:-$(dirname "$(dirname "$(realpath "$0")")")}
+. "$SAUFIA/agents/$1"
+shift
+. "$SAUFIA/scripts/$SCRIPT" "$@"
