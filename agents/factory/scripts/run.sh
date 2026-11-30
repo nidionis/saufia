@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
-# stdin = "name [type] [description...]"
-# type: script (default) | llm | hybrid
 set -euo pipefail
 INPUT="$(cat)"
 NAME="$(awk '{print $1}' <<< "$INPUT")"
 TYPE="$(awk '{print $2}' <<< "$INPUT")"
-DESC="$(awk '{\$1=\$2="";print substr(\$0,3)}' <<< "$INPUT")"
+DESC="$(awk '{$1=$2="";print substr($0,3)}' <<< "$INPUT")"
 TYPE="${TYPE:-script}"
 DESC="${DESC:-$NAME}"
 DIR="$FACTORY_ROOT/$NAME"
 [[ -d "$DIR" ]] && { echo "factory: '$NAME' exists" >&2; exit 1; }
 mkdir -p "$DIR"
 
-# triggers from description words
 TRIG="$(tr '[:upper:]' '[:lower:]' <<< "$DESC" | tr -cs '[:alnum:]' ' ' | xargs -n1 | head -5 | tr '\n' ' ')"
 
 cat > "$DIR/config" <<CFG
@@ -22,33 +19,23 @@ CFG
 
 case "$TYPE" in
   llm)
-    cat > "$DIR/prompt" <<PRM
-You are $NAME. $DESC
-Shortest correct answer. No preamble.
-PRM
-    ;;
-  hybrid)
-    cat > "$DIR/prompt" <<PRM
-You are $NAME. $DESC
-Shortest correct answer.
-PRM
-    mkdir -p "$DIR/scripts"
-    cat > "$DIR/scripts/run.sh" <<SCR
-#!/usr/bin/env bash
-input="\$(cat)"
-# TODO: implement "$DESC"
-printf '%s\n' "\$input"
-SCR
-    chmod +x "$DIR/scripts/run.sh"
+    printf 'You are %s. %s\nShortest correct answer. No preamble.\n' "$NAME" "$DESC" > "$DIR/prompt"
     ;;
   *)
     mkdir -p "$DIR/scripts"
     cat > "$DIR/scripts/run.sh" <<SCR
 #!/usr/bin/env bash
 # $NAME — $DESC
-input="\$(cat)"
-# TODO: implement "$DESC"
-printf '%s\n' "\$input"
+# Pipeline: QUESTION → transform → REQUEST → send → ANSWER
+HERE="\$(cd "\$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+source "\$HERE/config"
+source "\$HERE/lib/core.sh"
+source "\$HERE/lib/llm.sh"
+source "\$HERE/lib/thought.sh"
+Q="\$(thought::question)"
+# TODO: transform Q into REQUEST here
+llm::build_request "\$Q" "$DESC"
+llm::send_request
 SCR
     chmod +x "$DIR/scripts/run.sh"
     ;;

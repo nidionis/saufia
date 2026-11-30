@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
-HERE=~/.svr/saufia
-source "$HERE/config"
-source "$HERE/lib/core.sh"
-source "$HERE/lib/llm.sh"
-source "$HERE/lib/thought.sh"
+SAUFIA="$HOME/.svr/saufia"
+source "$SAUFIA/config"
+source "$SAUFIA/lib/core.sh"
+source "$SAUFIA/lib/llm.sh"
+source "$SAUFIA/lib/thought.sh"
 mkdir -p "$CONTEXT_DIR" "$SESSION_DIR"
-
-# ─── Entry modes ───
-# saufia @agent "input"     → ask specific agent
-# saufia "input"            → trigger router picks agent
-# saufia @agent             → show agent config
-# saufia <verb> [args]      → call verb directly
 
 INPUT="${*:-}"
 [[ -z "$INPUT" && ! -t 0 ]] && INPUT="$(cat)"
@@ -20,21 +13,19 @@ INPUT="${*:-}"
 
 if [[ "${1:-}" == @* ]]; then
   AGENT="${1#@}"; shift
-  DIR="$(agent::resolve $AGENT)" || { echo "no agent '$AGENT'" >&2; exit 1; }
+  DIR="$(agent::resolve "$AGENT")" || { echo "no agent '$AGENT'" >&2; exit 1; }
   agent::load "$DIR"
   if [[ $# -eq 0 && -t 0 ]]; then
     cat "$DIR/config" 2>/dev/null; cat "$DIR/prompt" 2>/dev/null; exit 0
   fi
-  thought::question "${*:-$INPUT}"
-  agent::ask "$DIR" "$(thought::build)"
+  agent::ask "$DIR" "${*:-$INPUT}"
 else
-  MATCH="$(agent::trigger $INPUT)"
+  MATCH="$(agent::trigger "$INPUT")"
   if [[ -n "$MATCH" ]]; then
-    DIR="$(agent::resolve $MATCH)"
+    DIR="$(agent::resolve "$MATCH")"
   else
     DIR="$CONTEXT/agents/default"
   fi
   agent::load "$DIR"
-  thought::question "$INPUT"
-  agent::ask "$DIR" "$(thought::build)"
+  agent::ask "$DIR" "$INPUT"
 fi

@@ -1,20 +1,32 @@
-# ─── LLM endpoint ───
+#!/bin/bash
+
 ADDRESS=127.0.0.1
 PORT=11434
 MODEL=qwen3:0.6b
-CHAT_PATH=/api/chat
+CHAT_PATH=api/chat
 TIMEOUT=30
 
+SAUFIA=~/.svr/saufia
 # ─── Layout ───
-CONTEXT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONTEXT="$SAUFIA/context"
 THOUGHT_DIR="$CONTEXT/.thought"
 CONTEXT_DIR="$THOUGHT_DIR/context"
 SESSION_DIR="$THOUGHT_DIR/session"
 
+# ─── Pipeline artifacts (files in SESSION_DIR) ───
+REQUEST_DIR="$SESSION_DIR/last_request"
+mkdir -p $REQUEST_DIR
+
+QUESTION_FILE="$REQUEST_DIR/QUESTION"
+THOUGHT_FILE="$REQUEST_DIR/THOUGHT"
+REQUEST_FILE="$REQUEST_DIR/REQUEST"
+ANSWER_FILE="$REQUEST_DIR/ANSWER"
+RAW_FILE="$REQUEST_DIR/answer.json"
+
 # ─── Budget ───
 TOKEN_MIN=32
 TOKEN_MAX=1024
-TOKEN_RATIO=4  # max_tokens = request_bytes / TOKEN_RATIO, clamped
+TOKEN_RATIO=4
 
 # ─── Trigger ───
-TOKEN_LEN=4  # prefix length for agent matching
+TOKEN_LEN=4
