@@ -1,2 +1,0 @@
-# stdin -> commande -> stdout. Config : CMD=(...)
-"${CMD[@]}"

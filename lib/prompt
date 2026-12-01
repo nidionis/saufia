@@ -1,0 +1,4 @@
+# stdin -> prompt formaté par script.awk|gawk (PRE dans BEGIN, POST dans END).
+read -rd '' SYSTEM <"${P[system]:-/dev/null}" || true
+export SYSTEM
+"${P[script]##*.}" -v PRE="${P[pre]:-/dev/null}" -v POST="${P[post]:-/dev/null}" -f "${P[script]}"

@@ -1,5 +1,7 @@
-# lib/load DOSSIER : source DOSSIER/env (D = dossier courant, pour la portée),
-# indexe prompts/* et script.* par nom. Le dernier chargé gagne.
+# lib/load DOSSIER : source DOSSIER/env (exporté, D = dossier courant),
+# indexe system, prompts/* et script.* par nom. Le dernier chargé gagne.
 D=$1
+set -a
 [ -f "$D/env" ] && . "$D/env"
-for F in "$D"/prompts/* "$D"/script.*; do K=${F##*/}; P[${K%%.*}]=$F; done
+set +a
+for F in "$D"/system "$D"/prompts/* "$D"/script.*; do K=${F##*/}; P[${K%%.*}]=$F; done

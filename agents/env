@@ -1,4 +1,3 @@
 RUN=llm
 HOST=http://127.0.0.1:11434
 MODEL=llama3.2
-FORMAT='## %s\n%s\n\n'

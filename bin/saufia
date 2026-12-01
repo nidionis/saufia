@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# saufia CHEMIN/AGENT < stdin
-# Charge chaque niveau de agents/ jusqu'à l'agent (le plus profond écrase),
-# formate stdin avec le script awk/gawk, puis lance lib/$RUN.
+# saufia @CHEMIN/AGENT [ARGS] : charge chaque niveau de agents/ jusqu'à l'agent
+# (le plus profond écrase), puis lance lib/$RUN avec ARGS.
 set -euo pipefail
 shopt -s nullglob
 export SAUFIA=${SAUFIA:-$(dirname "$(dirname "$(realpath "$0")")")}
 declare -A P
-NAME=$1
+NAME=${1#@}
+shift
 D=$SAUFIA/agents
 . "$SAUFIA/lib/load" "$D"
 IFS=/ read -ra PARTS <<<"$NAME"
 for X in "${PARTS[@]}"; do D+=/$X; . "$SAUFIA/lib/load" "$D"; done
-"${P[script]##*.}" -v PRE="${P[pre]}" -v POST="${P[post]}" -f "${P[script]}" |
-  . "$SAUFIA/lib/$RUN"
+. "$SAUFIA/lib/$RUN" "$@"

@@ -1,6 +1,5 @@
-# stdin -> LLM (API Ollama) -> stdout. Config : HOST MODEL, prompt system.
-read -rd '' PROMPT || true
-read -rd '' SYSTEM <"${P[system]}" || true
-jq -n --arg model "$MODEL" --arg system "$SYSTEM" --arg prompt "$PROMPT" \
-  '{$model, $system, $prompt, stream: false}' |
+# stdin -> prompt -> LLM (API Ollama) -> stdout. Config : HOST MODEL, fichier system.
+. "$SAUFIA/lib/prompt" |
+  jq -Rs --arg model "$MODEL" --rawfile system "${P[system]:-/dev/null}" \
+    '{$model, $system, prompt: ., stream: false}' |
   curl -s "$HOST/api/generate" -d @- | jq -r .response

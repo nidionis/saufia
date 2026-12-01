@@ -1,6 +1,7 @@
-# stdin : 1re ligne = chemin du nouvel agent, reste = env ajouté au template.
-# Config : TEMPLATES (dossier), TEMPLATE (nom).
-read -r NEW
-cp -r "$TEMPLATES/$TEMPLATE" "$SAUFIA/agents/$NEW"
-cat >>"$SAUFIA/agents/$NEW/env"
-echo "$NEW"
+# saufia @factory NOM [CHEMIN=CONTENU ...] : copie TEMPLATE vers agents/NOM,
+# puis écrit chaque CONTENU dans agents/NOM/CHEMIN.
+NEW=$SAUFIA/agents/$1
+shift
+cp -rT "$TEMPLATE" "$NEW"
+for A in "$@"; do F=$NEW/${A%%=*}; mkdir -p "${F%/*}"; printf '%s\n' "${A#*=}" >"$F"; done
+echo "${NEW#"$SAUFIA"/agents/}"
