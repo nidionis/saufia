@@ -1,2 +1,2 @@
-RUN=factory
-TEMPLATES=$D/templates
+TEMPLATE=$SAUFIA/agents/factory/template
+TARGET=$SAUFIA/agents/$NAME

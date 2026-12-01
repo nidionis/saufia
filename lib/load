@@ -1,5 +1,4 @@
 # lib/load DOSSIER : source DOSSIER/env (D = dossier courant, pour la portée),
-# indexe prompts/* et script.* par nom. Le dernier chargé gagne.
 D=$1
-[ -f "$D/env" ] && . "$D/env"
-for F in "$D"/prompts/* "$D"/script.*; do K=${F##*/}; P[${K%%.*}]=$F; done
+. "$D/env"
+bash run.sh

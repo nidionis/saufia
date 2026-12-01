@@ -1,6 +1,4 @@
 # stdin -> LLM (API Ollama) -> stdout. Config : HOST MODEL, prompt system.
-read -rd '' PROMPT || true
-read -rd '' SYSTEM <"${P[system]}" || true
 jq -n --arg model "$MODEL" --arg system "$SYSTEM" --arg prompt "$PROMPT" \
-  '{$model, $system, $prompt, stream: false}' |
+  '{$model, $system, $prompt, stream: $STREAM}' |
   curl -s "$HOST/api/generate" -d @- | jq -r .response

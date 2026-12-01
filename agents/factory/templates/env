@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+
+NAME=${BASH_SOURCE[1]}
+TRIGGERS=($NAME agent) #folder/agent name
+
+
