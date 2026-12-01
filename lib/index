@@ -1,4 +1,0 @@
-# Affiche « token<TAB>agent » : le fichier TOKENS que chaque agent déclare
-# dans son propre env (non hérité).
-shopt -s globstar nullglob
-for E in "$AGENTS"/*/**/env; do (DIR=${E%/env}; TOKENS=/dev/null; . "$E"; awk -v N="${DIR#"$AGENTS"/}" '{ print $0 "\t" N }' "$TOKENS"); done

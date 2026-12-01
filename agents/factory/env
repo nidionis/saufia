@@ -1,3 +1,2 @@
 # factory : crée AGENTS/NOM depuis TEMPLATE.
-RUN=$DIR/run.sh
 TEMPLATE=$DIR/templates

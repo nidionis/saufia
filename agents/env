@@ -1,25 +1,13 @@
 # Config du noyau. Chaque niveau (agents/a/env, agents/a/b/env…) peut écraser
-# une valeur ; le plus profond gagne. $DIR = dossier en cours de chargement.
-# Les variables en majuscules désignent des fichiers : RUN est sourcé, SCRIPT
-# passé à awk, PRE/POST lus par awk, SYSTEM lu par jq, TOKENS lu par l'index,
-# REQUEST_HANDLER lancé par bash.
-
+# une valeur ; le plus profond gagne. Chemins relatifs au dossier de l'agent.
 AGENTS=$SAUFIA/agents
 DEFAULT=default
-PROMPTS=$SAUFIA/prompts
 
-RUN=$SAUFIA/lib/run.sh
-SCRIPT=$SAUFIA/lib/script.awk
-INDEX=$SAUFIA/lib/index
-REQUEST_HANDLER=$SAUFIA/lib/llm
-
-SYSTEM=$PROMPTS/system
-PRE=$PROMPTS/pre
-POST=$PROMPTS/post
-TOKENS=$PROMPTS/tokens
-
-TOKEN_LEN=4
-MAX_DEPTH=3
+RUN=./run.sh
+SCRIPT=./script.awk
+SYSTEM=./prompts/system
+PRE=./prompts/pre
+POST=./prompts/post
 
 PORT=11434
 HOST=http://127.0.0.1:$PORT

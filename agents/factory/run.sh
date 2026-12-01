@@ -1,11 +1,8 @@
-# saufia @factory NOM [VAR=CONTENU ...] [< lignes d'env]
-# Copie TEMPLATE vers AGENTS/NOM, ajoute stdin à son env, puis écrit chaque
-# CONTENU dans le fichier NOM/VAR et ajoute VAR=$DIR/VAR à l'env.
+# saufia @factory NOM [CHEMIN=CONTENU ...] : copie TEMPLATE vers AGENTS/NOM,
+# puis écrit chaque CONTENU dans AGENTS/NOM/CHEMIN.
 NEW=$AGENTS/$1
 shift
-mkdir -p "${NEW%/*}"
+mkdir -p "$NEW"
 cp -RT "$TEMPLATE" "$NEW"
-[[ -t 0 ]] || cat >>"$NEW/env"
-for A in "$@"; do K=${A%%=*}; printf '%s\n' "${A#*=}" >"$NEW/$K"; echo "$K=\$DIR/$K" >>"$NEW/env"; done
-echo agent in :
-find "$NEW" -type f
+for A in "$@"; do F=$NEW/${A%%=*}; mkdir -p "${F%/*}"; printf '%s\n' "${A#*=}" >"$F"; done
+echo "${NEW#"$AGENTS"/}"
