@@ -1,7 +1,13 @@
-# ARGS ou stdin → SCRIPT (PRE, CONTEXT, stdin, POST) → Ollama → stdout.
-(( $# )) && exec <<<"$*"
-awk -f "$SCRIPT" |
+# Arguments or stdin -> SCRIPT (PRE, PROMPT_CONTEXT, input, POST) -> Ollama.
+set -euo pipefail
+
+if (($#)); then
+  printf '%s\n' "$*" | awk -f "$SCRIPT"
+else
+  awk -f "$SCRIPT"
+fi |
   jq -Rs --arg model "$MODEL" --rawfile system "$SYSTEM" --argjson stream "$STREAM" \
     '{$model, $system, prompt: ., $stream}' |
-  curl -sN "$HOST/$API" -d @- | jq -j .response
-echo
+  curl --fail-with-body --silent --show-error --no-buffer "$HOST/$API" -d @- |
+  jq -erj '.response'
+printf '\n'

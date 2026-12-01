@@ -1,5 +1,10 @@
-# Noyau suivi ; agents fabriqués (exocervo) ignorés, sauf la factory.
+# Built-in agents are tracked; agents created with @factory are user data.
 /agents/*
 !/agents/env
 !/agents/factory/
+!/agents/default/
+!/agents/manager/
+!/agents/summarizer/
+!/agents/digester/
+!/agents/dredger/
 /context/
