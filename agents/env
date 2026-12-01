@@ -4,17 +4,14 @@
 # ─── Arborescence ───
 AGENTS=$SAUFIA/agents
 DEFAULT=default
-
 # ─── Fichiers d'un agent (relatifs à son dossier) ───
 RUN=$SAUFIA/lib/run.sh
 SCRIPT=$SAUFIA/lib/script.awk
-SYSTEM_FILE=prompts/system
-PRE=prompts/pre
-POST=prompts/post
+PROMPTS=$SAUFIA/prompts
 
-# ─── Prompt ───
-SYSTEM="Réponds de façon concise."
-FORMAT=$'## %s\n'
+SYSTEM=$PROMPTS/system
+PRE=$PROMPTS/pre
+POST=$PROMPTS/post
 
 # ─── Appels entre agents ───
 TOKENS=()
@@ -23,7 +20,7 @@ MAX_DEPTH=3
 INDEX=$SAUFIA/lib/index
 
 # ─── Requête ───
-REQUEST_HANDLER=("$SAUFIA/lib/llm")
+REQUEST_HANDLER="$SAUFIA/lib/llm"
 PORT=11434
 HOST=http://127.0.0.1:$PORT
 API=api/generate

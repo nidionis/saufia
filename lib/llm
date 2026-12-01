@@ -2,7 +2,7 @@
 # REQUEST_HANDLER par défaut : stdin → Ollama → stdout.
 # Config : HOST API MODEL STREAM SYSTEM
 set -euo pipefail
-jq -Rs --arg model "$MODEL" --arg system "$SYSTEM" --argjson stream "$STREAM" \
+jq -Rs --arg model "$MODEL" --arg system "$(<${SYSTEM:?})" --argjson stream "$STREAM" \
   '{$model, $system, prompt: ., $stream}' |
   curl -sN "$HOST/$API" -d @- | jq -j .response
 echo
