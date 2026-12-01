@@ -1,3 +1,4 @@
-# factory : crée un agent en copiant TEMPLATE dans TARGET.
-TEMPLATE=$SAUFIA/agents/factory/templates
-TARGET=$SAUFIA/agents
+# factory : crée un agent en copiant TEMPLATE dans AGENTS.
+NAME=$(dirname .) #factory
+TEMPLATE=AGENTS/$NAME/templates
+TOKEN=(make agent manager)

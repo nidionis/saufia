@@ -1,15 +1,4 @@
 # pre avant, post après ($VAR remplacées par l'environnement).
-# Une ligne qui commence par TOKEN (@agent ...) appelle cet agent :
+# Chaque (tete de) mot est verifié dans une liste de tokens par agents et appelle cet agent en lui donnant le contexte associé selon un script parsing (la requete A PARTIR du tokent par defaut):
 # sa réponse, précédée de FORMAT, remplace la ligne dans le prompt.
-function expand(s,   o) {
-  while (match(s, /\$[A-Za-z_][A-Za-z0-9_]*/)) {
-    o = o substr(s, 1, RSTART - 1) ENVIRON[substr(s, RSTART + 1, RLENGTH - 1)]
-    s = substr(s, RSTART + RLENGTH)
-  }
-  return o s
-}
-function emit(f,   l) { while ((getline l < f) > 0) print expand(l) }
-BEGIN { emit("prompts/pre") }
-$1 ~ TOKEN { printf FORMAT, $1; fflush(); system(SAUFIA "/bin/saufia " $0); next }
-{ print }
-END { emit("prompts/post") }
+# Les agents seront donc ainsi plus probablement des series d'agentrs imbriqués

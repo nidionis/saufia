@@ -1,2 +1,4 @@
 # Variables propres à l'agent (écrasent les niveaux supérieurs), ex. :
 # MODEL=qwen3:0.6b
+NAME= # folder/agentname
+# use "higher env" vor not defined values

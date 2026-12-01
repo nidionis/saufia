@@ -6,3 +6,4 @@ STREAM=false
 DEFAULT=default
 TOKEN='^@'
 FORMAT='## %s\n'
+AGENTS=$SAUFIA/agents

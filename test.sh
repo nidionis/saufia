@@ -7,3 +7,4 @@ cd "$(dirname "$0")"
 ./bin/saufia @default "ceci est un test"
 ./bin/saufia @concis "ceci est un test"
 printf '@concis bonjour\nTraduis la réponse ci-dessus en anglais.\n' | ./bin/saufia @default
+rm -rf agents/{default,concis}
