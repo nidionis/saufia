@@ -1,2 +1,7 @@
+<<<<<<< HEAD
 TEMPLATE=$SAUFIA/agents/factory/template
 TARGET=$SAUFIA/agents/$NAME
+=======
+RUN=factory
+TEMPLATE=$SAUFIA/agents/default
+>>>>>>> 16d08a3b68726687cfa4db932a4d5b860d8b3085

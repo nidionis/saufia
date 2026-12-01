@@ -1,4 +1,0 @@
-# lib/load DOSSIER : source DOSSIER/env (D = dossier courant, pour la portée),
-D=$1
-. "$D/env"
-bash run.sh
