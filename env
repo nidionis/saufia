@@ -1,0 +1,5 @@
+CONTEXT=context
+SESSION=$CONTEXT/session
+QUERY=$SESSION/query
+LAST_QUERY=$QUERY/raw
+STACK=$QUERY/stack

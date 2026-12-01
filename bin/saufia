@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# saufia [@chemin/agent] [ARGS] : source l'env de chaque niveau (le plus profond
+# écrase, tout est exporté), puis execute RUN(=run.sh par defaut) depuis le dossier de l'agent avec pour parametre l'entree "utilisateur" (ou formaté par un autre agent et passé via un de ses script).
+set -euo pipefail

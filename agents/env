@@ -1,0 +1,16 @@
+# Config du noyau. Chaque niveau (agents/a/env, agents/a/b/env…) peut écraser
+# une valeur ; le plus profond gagne. Chemins relatifs au dossier de l'agent.
+AGENTS=$SAUFIA/agents
+DEFAULT=default
+
+RUN=./run.sh
+SCRIPT=./script.awk
+SYSTEM=./prompts/system
+PRE=./prompts/pre
+POST=./prompts/post
+
+PORT=11434
+HOST=http://127.0.0.1:$PORT
+API=api/generate
+MODEL=qwen2.5-coder:1.5b
+STREAM=false

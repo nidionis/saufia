@@ -1,2 +1,5 @@
-__pycache__/
-*.py[cod]
+# Noyau suivi ; agents fabriqués (exocervo) ignorés, sauf la factory.
+/agents/*
+!/agents/env
+!/agents/factory/
+/context/
