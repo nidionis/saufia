@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# saufia @CHEMIN/AGENT [ARGS] : charge chaque niveau de agents/ jusqu'à l'agent
-# (le plus profond écrase), puis lance lib/$RUN avec ARGS.
+# saufia [@chemin/agent] [ARGS] < stdin : source l'env de chaque niveau
+# (le plus profond écrase), puis lance run.sh depuis le dossier de l'agent.
 set -euo pipefail
-shopt -s nullglob
 export SAUFIA=${SAUFIA:-$(dirname "$(dirname "$(realpath "$0")")")}
-declare -A P
-NAME=${1#@}
-shift
+set -a
+. "$SAUFIA/agents/env"
+A=${1:-@$DEFAULT}
 D=$SAUFIA/agents
-
-. $D/env
-"$D/run.sh" $@
+IFS=/ read -ra PARTS <<<"${A#@}"
+for X in "${PARTS[@]}"; do D+=/$X; [[ -f $D/env ]] && . "$D/env"; done
+set +a
+cd "$D"
+exec ./run.sh "${@:2}"

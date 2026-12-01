@@ -1,6 +1,2 @@
-#!/usr/bin/bash
-
-NAME=${BASH_SOURCE[1]}
-TRIGGERS=($NAME agent) #folder/agent name
-
-
+# Variables propres à l'agent (écrasent les niveaux supérieurs), ex. :
+# MODEL=qwen3:0.6b

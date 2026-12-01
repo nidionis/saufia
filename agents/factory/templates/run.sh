@@ -1,14 +1,8 @@
-#!/usr/bin/bash
-
-: . env
-NAME=$DEFAULT
-if [[ ${1} -eq @* ]] ; then
-	NAME=${1:1:}
-	shift
-fi
-
-echo "$@" | awk -F script.awk 
-
-exit 0
-
-
+#!/usr/bin/env bash
+# ARGS ou stdin → script.awk → lib/llm (prompt système : prompts/system)
+set -euo pipefail
+(( $# )) && exec <<<"$*"
+SYSTEM=$(<prompts/system)
+export SYSTEM
+awk -v TOKEN="$TOKEN" -v FORMAT="$FORMAT" -v SAUFIA="$SAUFIA" -f script.awk |
+  "$SAUFIA/lib/llm"

@@ -1,11 +1,8 @@
-<<<<<<< HEAD
+# Config racine : chaque niveau d'agent peut l'écraser.
 PORT=11434
 HOST=http://127.0.0.1:$PORT
-MODEL=qwen2.5-coding:1.5b
-FORMAT='## %s\n%s\n\n'
+MODEL=qwen2.5-coder:1.5b
 STREAM=false
-=======
-RUN=llm
-HOST=http://127.0.0.1:11434
-MODEL=llama3.2
->>>>>>> 16d08a3b68726687cfa4db932a4d5b860d8b3085
+DEFAULT=default
+TOKEN='^@'
+FORMAT='## %s\n'

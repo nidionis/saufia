@@ -1,16 +1,10 @@
-#!/usr/bin/bash
-
-: . env
-NAME=$DEFAULT
-if [[ ${1} -eq @* ]] ; then
-	NAME=${1:1:}
-	shift
-fi
-
-cp -R $FACTORY $TARGET/$NAME
+#!/usr/bin/env bash
+# saufia @factory NOM [CHEMIN=CONTENU ...] : copie TEMPLATE vers TARGET/NOM,
+# puis écrit chaque CONTENU dans TARGET/NOM/CHEMIN.
+set -euo pipefail
+NEW=$TARGET/$1
+shift
+cp -RT "$TEMPLATE" "$NEW"
+for A in "$@"; do F=$NEW/${A%%=*}; mkdir -p "${F%/*}"; printf '%s\n' "${A#*=}" >"$F"; done
 echo modify :
-find $TARGET/$NAME -type f
-
-exit 0
-
-
+find "$NEW" -type f
