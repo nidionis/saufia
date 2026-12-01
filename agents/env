@@ -1,26 +1,26 @@
-# Config du noyau. Chaque niveau d'agent (agents/a/env, agents/a/b/env…)
-# peut écraser n'importe quelle valeur ; le plus profond gagne.
+# Config du noyau. Chaque niveau (agents/a/env, agents/a/b/env…) peut écraser
+# une valeur ; le plus profond gagne. $DIR = dossier en cours de chargement.
+# Les variables en majuscules désignent des fichiers : RUN est sourcé, SCRIPT
+# passé à awk, PRE/POST lus par awk, SYSTEM lu par jq, TOKENS lu par l'index,
+# REQUEST_HANDLER lancé par bash.
 
-# ─── Arborescence ───
 AGENTS=$SAUFIA/agents
 DEFAULT=default
-# ─── Fichiers d'un agent (relatifs à son dossier) ───
+PROMPTS=$SAUFIA/prompts
+
 RUN=$SAUFIA/lib/run.sh
 SCRIPT=$SAUFIA/lib/script.awk
-PROMPTS=$SAUFIA/prompts
+INDEX=$SAUFIA/lib/index
+REQUEST_HANDLER=$SAUFIA/lib/llm
 
 SYSTEM=$PROMPTS/system
 PRE=$PROMPTS/pre
 POST=$PROMPTS/post
+TOKENS=$PROMPTS/tokens
 
-# ─── Appels entre agents ───
-TOKENS=()
 TOKEN_LEN=4
 MAX_DEPTH=3
-INDEX=$SAUFIA/lib/index
 
-# ─── Requête ───
-REQUEST_HANDLER="$SAUFIA/lib/llm"
 PORT=11434
 HOST=http://127.0.0.1:$PORT
 API=api/generate

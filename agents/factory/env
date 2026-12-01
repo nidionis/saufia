@@ -1,4 +1,3 @@
-# factory : crée AGENTS/NOM depuis TEMPLATE. Script local, pas de TOKENS
-# (un mot courant comme « agent » créerait des dossiers).
-RUN=./run.sh
-TEMPLATE=$AGENTS/factory/templates
+# factory : crée AGENTS/NOM depuis TEMPLATE.
+RUN=$DIR/run.sh
+TEMPLATE=$DIR/templates

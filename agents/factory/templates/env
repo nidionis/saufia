@@ -1,4 +1,1 @@
-# Valeurs propres à l'agent ; tout le reste vient des env supérieurs.
-# Mots qui déclenchent cet agent depuis le prompt d'un autre agent :
-TOKENS=()
-# Exemples : MODEL=qwen3:0.6b   RUN=./run.sh   REQUEST_HANDLER=("$SAUFIA/bin/saufia" @autre)
+# Valeurs propres à l'agent ; le reste vient des env supérieurs ($DIR = ce dossier).
