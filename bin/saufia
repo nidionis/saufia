@@ -8,7 +8,6 @@ declare -A P
 NAME=${1#@}
 shift
 D=$SAUFIA/agents
-. "$SAUFIA/lib/load" "$D"
-IFS=/ read -ra PARTS <<<"$NAME"
-for X in "${PARTS[@]}"; do D+=/$X; . "$SAUFIA/lib/load" "$D"; done
-. "$SAUFIA/lib/$RUN" "$@"
+
+. $D/env
+"$D/run.sh" $@
