@@ -1,3 +1,5 @@
-context/
-.env
-*.tmp
+# Noyau suivi ; agents fabriqués (exocervo) ignorés, sauf la factory.
+/agents/*
+!/agents/env
+!/agents/factory/
+/context/

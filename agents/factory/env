@@ -1,4 +1,4 @@
-# factory : crée un agent en copiant TEMPLATE dans AGENTS.
-NAME=$(dirname .) #factory
-TEMPLATE=AGENTS/$NAME/templates
-TOKEN=(make agent manager)
+# factory : crée AGENTS/NOM depuis TEMPLATE. Script local, pas de TOKENS
+# (un mot courant comme « agent » créerait des dossiers).
+RUN=./run.sh
+TEMPLATE=$AGENTS/factory/templates
