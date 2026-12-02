@@ -1,6 +1,5 @@
 # Core defaults. Agent env files are loaded from shallow to deep; deeper values
 # override earlier values. Script and prompt paths are relative to the agent.
-AGENTS=$SAUFIA/agents
 PRIORITY=0
 
 RUN=./run.sh
@@ -8,9 +7,3 @@ SCRIPT=./script.awk
 SYSTEM=./prompts/system
 PRE=./prompts/pre
 POST=./prompts/post
-
-PORT=11434
-HOST=http://127.0.0.1:$PORT
-API=api/generate
-MODEL=qwen2.5-coder:1.5b
-STREAM=false

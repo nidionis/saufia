@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (($#)); then
-  input=$*
-else
-  input=$(cat)
-fi
+ROOT=${1:=$PWD}
 
-printf 'Extract the most relevant facts from this material for the stated task. Keep useful details and discard repetition.\n\n%s\n' "$input" |
-  "$SAUFIA/bin/saufia" @summarizer
+find $ROOT -maxdepth 2 -type f -exec $SCRIPT {} \;

@@ -5,9 +5,5 @@ if (($#)); then
   printf '%s\n' "$*" | awk -f "$SCRIPT"
 else
   awk -f "$SCRIPT"
-fi |
-  jq -Rs --arg model "$MODEL" --rawfile system "$SYSTEM" --argjson stream "$STREAM" \
-    '{$model, $system, prompt: ., $stream}' |
-  curl --fail-with-body --silent --show-error --no-buffer "$HOST/$API" -d @- |
-  jq -erj '.response'
+fi | bash $LLM | jq -erj '.response'
 printf '\n'
