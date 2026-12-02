@@ -1,7 +1,7 @@
-# Config du noyau. Chaque niveau (agents/a/env, agents/a/b/env…) peut écraser
-# une valeur ; le plus profond gagne. Chemins relatifs au dossier de l'agent.
+# Core defaults. Agent env files are loaded from shallow to deep; deeper values
+# override earlier values. Script and prompt paths are relative to the agent.
 AGENTS=$SAUFIA/agents
-DEFAULT=default
+PRIORITY=0
 
 RUN=./run.sh
 SCRIPT=./script.awk
