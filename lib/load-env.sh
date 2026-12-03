@@ -3,5 +3,7 @@ load_env() {
   [[ -f $file ]] || return 0
   DIR=${file%/*}
   export DIR
+  set -a
   source "$file"
+  set +a
 }

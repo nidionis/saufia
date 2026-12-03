@@ -8,14 +8,18 @@ defaults, and then the selected agent.
 ## Run
 
 ```bash
-printf '%s\n' 'Explain this project' | ./bin/saufia @default
+printf '%s\n' 'Explain this project' | ./bin/saufia @manager
 ./bin/saufia @default 'Summarize these notes'
+./bin/saufia @dredger 'What does the project say about configuration?'
 ```
 
+`manager` runs any `@agent` mentioned in a request, then sends the request to
+`FINAL_AGENT` (default: `default`). `dredger` compares the request with files
+under `CONTEXT`, then passes the best match through `digester` and `summarizer`.
 The default agent sends prompts to Ollama's generate endpoint. Set `MODEL`,
-`HOST`, `API`, or `SESSION` in the root `env` file or in your environment.
-Each request is saved under `SESSION` with its input, sent request, and raw
-response. `jq` and `curl` are required for the default agent.
+`HOST`, `API`, `SESSION`, or `CONTEXT` in the root `env` file or environment.
+Each LLM request is saved under `SESSION` with its input, sent request, and raw
+response. `jq` and `curl` are required for LLM-backed agents.
 
 ## Add an agent
 
@@ -34,5 +38,5 @@ result=$(printf '%s' "$input" | "$SAUFIA/bin/saufia" @default)
 
 Put agent-specific settings in its `env` file. They override values from the
 root `env` and `agents/env`; `RUN` defaults to `run.sh`. `SYSTEM` paths are
-relative to the selected agent directory. No special factory is needed: any
-agent can be copied and adapted as a starting point.
+relative to the selected agent directory. Copy and adapt any agent as a
+template; each `run.sh` can call other agents through `bin/saufia`.

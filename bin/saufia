@@ -1,35 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SAUFIA=$HOME/.svr/saufia
-SAUFIA=${SAUFIA-:$HOME/saufia}
-# export SAUFIA
-
+SAUFIA=${SAUFIA:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+export SAUFIA
 source "$SAUFIA/lib/load-env.sh"
 load_env "$SAUFIA/env"
+
+AGENTS=${AGENTS:-$SAUFIA/agents}
+[[ $AGENTS == /* ]] || AGENTS=$SAUFIA/$AGENTS
+export AGENTS
 load_env "$AGENTS/env"
 
-if (($# == 0)) || [[ $1 != @* ]]; then
-  printf 'Usage: %s @agent [prompt ...]\n' "$0" >&2
-  exit 2
-fi
-
 AGENT=${1#@}
-#in an scout agent using find $AGENTS -d -exec tree -L1 {} \;
-#in an scout agent using find $AGENTS -d 
-AGENT=$($RUN @scout $AGENT)
-AGENT_DIR=${AGENT#*/} # not shure about the syntaxe
+AGENT_DIR=$AGENTS/$AGENT
+export AGENT AGENT_DIR
 load_env "$AGENT_DIR/env"
 
-# should be done in env
-# SESSION=${SESSION:-$SAUFIA/context/session}
-# if [[ $SESSION != /* ]]; then
-#   SESSION=$SAUFIA/$SESSION
-# fi
-# LLM=${LLM:-$SAUFIA/lib/llm.sh}
-# RUN=${RUN:-run.sh}
-# SYSTEM=${SYSTEM:-}
-# export AGENTS AGENT AGENT_DIR SESSION LLM RUN SYSTEM MODEL HOST API
+RUN=${RUN:-run.sh}
+SYSTEM=${SYSTEM:-}
+[[ -z $SYSTEM || $SYSTEM == /* ]] || SYSTEM=$AGENT_DIR/$SYSTEM
+export SYSTEM
 
 shift
 cd "$AGENT_DIR"
