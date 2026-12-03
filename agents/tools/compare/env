@@ -1,1 +1,3 @@
 RUN=run.sh
+MODEL=all-minilm
+API=api/embeddings
