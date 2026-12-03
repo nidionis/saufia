@@ -2,87 +2,9 @@
 set -euo pipefail
 
 usage() {
-  cat <<'USAGE'
-Usage:
-  saufia @agent/path [text ...]
-  saufia --priority @agent/path
-
-Text may be passed as arguments or on stdin. Agent env files are loaded from
-agents/env down to the selected agent's env; deeper values override earlier ones.
-USAGE
+  cat < usage.txt
 }
-
-source_env() {
-  local file=$1 directory=$2
-  if [[ -f $file ]]; then
-    DIR=$directory
-    export DIR
-    set -a
-    source "$file"
-    set +a
-  fi
-}
-
-normalize_root_paths() {
-  local name value
-  for name in CONTEXT SESSION QUERY LAST_QUERY STACK; do
-    value=${!name:-}
-    if [[ -n $value && $value != /* ]]; then
-      printf -v "$name" '%s/%s' "$SAUFIA" "$value"
-      export "$name"
-    fi
-  done
-}
-
-resolve_agent() {
-  local agent=$1 segment
-  [[ $agent =~ ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$ ]] || {
-    printf 'saufia: invalid agent path: %s\n' "$agent" >&2
-    return 2
-  }
-
-  AGENT_DIR=$AGENTS
-  IFS=/ read -r -a agent_parts <<< "$agent"
-  for segment in "${agent_parts[@]}"; do
-    AGENT_DIR=$AGENT_DIR/$segment
-    [[ -d $AGENT_DIR ]] || {
-      printf 'saufia: agent not found: @%s\n' "$agent" >&2
-      return 2
-    }
-    source_env "$AGENT_DIR/env" "$AGENT_DIR"
-  done
-}
-
-if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-  usage
-  exit 0
-fi
-
-MODE=run
-if [[ ${1:-} == --priority ]]; then
-  MODE=priority
-  shift
-fi
-
-TARGET=${1:-}
-if [[ $TARGET != @* || ${#TARGET} -lt 2 ]]; then
-  usage >&2
-  exit 2
-fi
-shift
-if [[ $MODE == priority && $# -ne 0 ]]; then
-  printf 'saufia: --priority accepts only an agent path\n' >&2
-  exit 2
-fi
-AGENT=${TARGET#@}
-
-SCRIPT_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-if [[ -z ${SAUFIA:-} ]]; then
-  SAUFIA=$SCRIPT_ROOT
-elif [[ $SAUFIA != /* ]]; then
-  SAUFIA=$(cd -- "$SAUFIA" && pwd -P)
-fi
-export SAUFIA
+for F in lib/* ; : . $F ; done -> build the dir there, one function per file / should be a tree / one loop per function max
 
 source_env "$SAUFIA/env" "$SAUFIA"
 normalize_root_paths
@@ -100,33 +22,7 @@ AGENT_ROOT=${AGENTS}
 AGENT_DIR=$AGENT_ROOT/$AGENT
 export SAUFIA_AGENT=$AGENT
 
-if [[ $MODE == priority ]]; then
-  PRIORITY=${PRIORITY:-0}
-  [[ $PRIORITY =~ ^[0-9]{1,6}$ ]] || {
-    printf 'saufia: priority for @%s must be an integer from 0 to 999999\n' "$AGENT" >&2
-    exit 2
-  }
-  printf '%s\n' "$PRIORITY"
-  exit 0
-fi
-
 RUN=${RUN:-./run.sh}
 RUN_PATH=$RUN
-if [[ $RUN_PATH != /* ]]; then
-  RUN_PATH=$AGENT_DIR/$RUN_PATH
-fi
-[[ -f $RUN_PATH ]] || {
-  printf 'saufia: run script not found for @%s: %s\n' "$AGENT" "$RUN" >&2
-  exit 2
-}
-case "${SAUFIA_STACK:-}" in
-  *"|$AGENT|"*)
-    printf 'saufia: recursive agent cycle: %s -> %s\n' "${SAUFIA_STACK#|}" "$AGENT" >&2
-    exit 3
-    ;;
-esac
-SAUFIA_STACK="${SAUFIA_STACK:-|}$AGENT|"
-export SAUFIA_STACK
-
 cd "$AGENT_DIR"
 exec bash "$RUN_PATH" "$@"
