@@ -19,4 +19,7 @@ done < <(find "$SEARCH_ROOT" -type f)
   else
     printf 'No local context found for: %s\n' "$query"
   fi
-} | "$SAUFIA/bin/saufia" @digester
+} # | "$SAUFIA/bin/saufia" @digester
+# using digester here is a proof of your missunderstanding :
+# This agent should find a contexts from digested context
+# ("routed" by dotfiles .digest)
