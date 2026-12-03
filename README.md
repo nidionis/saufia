@@ -13,14 +13,19 @@ printf '%s\n' 'Explain this project' | ./bin/saufia @manager
 ./bin/saufia @dredger 'What does the project say about configuration?'
 ```
 
-`manager` runs any `@agent` mentioned in a request, then sends the request to
-`FINAL_AGENT` (default: `default`). `dredger` compares the request with files
-under `CONTEXT` using Ollama embeddings (`all-minilm` by default), then passes
-the best match through `digester` and `summarizer`. The summarizer builds its
-prompt with `awk` and a file in `agents/summarizer/prompts/`; its 0.5B default
-model is asked for 1-5 sentences, about 2% of the input. Install models with
-`ollama pull all-minilm` and `ollama pull qwen2.5-coder:0.5b`. List installed
-models with `./bin/saufia --models`.
+`manager` replaces `@agent request` sections (ending at punctuation) with that
+agent's result, then calls `FINAL_AGENT` (default: `default`). `digester`
+builds bottom-up summaries under `.digest/`; `dredger` routes through them
+using Ollama embeddings, then returns the best source file. Build digests
+before searching with `./bin/saufia @digester ./context`.
+The shared `lib/llm.sh` uses per-agent `MODEL`, `API`, `BODY`, and `RESULT`
+settings; each agent can change its endpoint and request shape in `env`.
+
+The summarizer builds its prompt with `awk` and a file in
+`agents/summarizer/prompts/`; the default coding model is
+`qwen2.5-coder:1.5b`. Install models with `ollama pull all-minilm` and
+`ollama pull qwen2.5-coder:1.5b`. List installed models with
+`./bin/saufia --models`.
 
 Set `MODEL`, `EMBED_MODEL`, `HOST`, `API`, `SESSION`, or `CONTEXT` in the root
 `env` file or environment. Override `EMBED_API` for another Ollama embeddings

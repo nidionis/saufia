@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s extglob
 
-# if (($#)); then text=$*; else text=$(cat); fi
-# for trigger in $(grep -oE '@[A-Za-z0-9_/-]+' <<< "$text" | sort -u); do
-#   [[ $trigger == @manager ]] && continue
-#   result=$(printf '%s\n' "$text" | "$SAUFIA/bin/saufia" "$trigger")
-#   text=${text/"$trigger"/"$result"}
-# done
-# printf '%s\n' "$text" | "$SAUFIA/bin/saufia" "@$FINAL_AGENT"
-this agent should be a personality maker / template (since a personality is a methodology to answer) manager since the role is to call and coordonate agents answers.
-The template is when finding @<agent_name> select from the next word untill the next PUNCTUATION_CHAR and pass it to the @agent_name . the selected area should be replaced
-ex of use :
-$RUN @manager "@summarizer '$(cat $STORY)', and let me know who dies" should replace @summarizer '$(cat $STORY)' by what it should do
+if (($#)); then text=$*; else text=$(cat); fi
+pattern="@([[:alnum:]_/-]+)[[:space:]]+([^${STOP_CHARS}]+)"
+
+while [[ $text =~ $pattern ]]; do
+  match=${BASH_REMATCH[0]}
+  agent=${BASH_REMATCH[1]}
+  [[ $agent == manager ]] && break
+  request=${BASH_REMATCH[2]}
+  request=${request##+([[:space:]])}
+  request=${request%%+([[:space:]])}
+  result=$(printf '%s\n' "$request" | "$SAUFIA/bin/saufia" "@$agent")
+  text=${text/"$match"/"$result"}
+done
+
+printf '%s\n' "$text" | "$SAUFIA/bin/saufia" "@$FINAL_AGENT"

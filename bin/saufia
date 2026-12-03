@@ -18,7 +18,7 @@ export AGENTS
 load_env "$AGENTS/env"
 
 AGENT=${1#@}
-AGENT_DIR=$(find $AGENTS -type d -name $AGENT)
+AGENT_DIR=$(find "$AGENTS" -type d -path "$AGENTS/$AGENT" -print -quit)
 export AGENT AGENT_DIR
 load_env "$AGENT_DIR/env"
 

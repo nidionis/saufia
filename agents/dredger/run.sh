@@ -2,24 +2,34 @@
 set -euo pipefail
 
 if (($#)); then query=$*; else query=$(cat); fi
-best=
-best_score=-1
-while IFS= read -r file; do
-  score=$("$SAUFIA/bin/saufia" @tools/compare "$query" < "$file")
-  if awk -v score="$score" -v best="$best_score" 'BEGIN { exit !(score > best) }'; then
-    best=$file
-    best_score=$score
-  fi
-done < <(find "$SEARCH_ROOT" -type f)
+dir=$SEARCH_ROOT
 
-{
-  if [[ -n $best ]]; then
-    printf 'Best context: %s\n\n' "$best"
-    cat "$best"
+while [[ -d $dir ]]; do
+  best=
+  best_score=-1
+  for summary in "$dir/$DIGEST_DIR/files"/*.summary "$dir"/*/"$DIGEST_DIR"/_dir.summary; do
+    [[ -f $summary ]] || continue
+    score=$(cat "$summary" | "$SAUFIA/bin/saufia" "$COMPARE_AGENT" "$query")
+    if awk -v score="$score" -v best="$best_score" 'BEGIN { exit !(score > best) }'; then
+      best=$summary
+      best_score=$score
+    fi
+  done
+  [[ -n $best ]] || break
+  if [[ $best == */"$DIGEST_DIR"/_dir.summary ]]; then
+    dir=${best%/"$DIGEST_DIR"/_dir.summary}
   else
-    printf 'No local context found for: %s\n' "$query"
+    file=${best%/$DIGEST_DIR/files/*}
+    file=$file/${best##*/}; file=${file%.summary}
+    if [[ -f $file ]]; then
+      printf 'Best context: %s\n\n' "$file"
+      cat "$file"
+    else
+      cat "$best"
+    fi
+    exit
   fi
-} # | "$SAUFIA/bin/saufia" @digester
-# using digester here is a proof of your missunderstanding :
-# This agent should find a contexts from digested context
-# ("routed" by dotfiles .digest)
+done
+
+printf 'No digested context found under %s\n' "$SEARCH_ROOT" >&2
+exit 1

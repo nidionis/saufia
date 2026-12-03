@@ -1,3 +1,5 @@
 RUN=run.sh
-MODEL=all-minilm
-API=api/embeddings
+MODEL=${EMBED_MODEL:-all-minilm}
+API=${EMBED_API:-api/embeddings}
+BODY='{model:$model,prompt:$prompt}'
+RESULT=.embedding
