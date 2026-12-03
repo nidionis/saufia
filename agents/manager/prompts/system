@@ -1,2 +1,0 @@
-Route @agent tokens by priority, recursively resolve triggered agents, and send
-the expanded request to the configured final agent.

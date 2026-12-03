@@ -1,2 +1,0 @@
-# factory : crée AGENTS/NOM depuis TEMPLATE.
-TEMPLATE=$DIR/templates

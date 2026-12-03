@@ -1,3 +1,3 @@
 # Trigger priority is descending; ties keep their original order.
 FINAL_AGENT=default
-MAX_AGENT_DEPTH=12
+
