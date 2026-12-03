@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+source ./env
 set -euo pipefail
-
-mkdir -p "$SESSION"
-QUERY=$(mktemp -d "$SESSION/query.XXXXXX")
+echo $HOST/$API
+#QUERY=$SESSION/query
+# $(mktemp -d "$SESSION/query.XXXXXX")
 if (($#)); then
   printf '%s\n' "$*" > "$QUERY/input"
 else
