@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SAUFIA=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-export SAUFIA
+SAUFIA=$HOME/.svr/saufia
+SAUFIA=${SAUFIA-:$HOME/saufia}
+# export SAUFIA
 
 source "$SAUFIA/lib/load-env.sh"
 load_env "$SAUFIA/env"
-
-AGENTS=${AGENTS:-$SAUFIA/agents}
-if [[ $AGENTS != /* ]]; then
-  AGENTS=$SAUFIA/$AGENTS
-fi
 load_env "$AGENTS/env"
 
 if (($# == 0)) || [[ $1 != @* ]]; then
@@ -19,27 +15,21 @@ if (($# == 0)) || [[ $1 != @* ]]; then
 fi
 
 AGENT=${1#@}
-if [[ ! $AGENT =~ ^[[:alnum:]_-]+$ ]]; then
-  printf 'Invalid agent name: %s\n' "$AGENT" >&2
-  exit 2
-fi
-
-AGENT_DIR=$AGENTS/$AGENT
-if [[ ! -d $AGENT_DIR ]]; then
-  printf 'Agent not found: @%s\n' "$AGENT" >&2
-  exit 1
-fi
-
+#in an scout agent using find $AGENTS -d -exec tree -L1 {} \;
+#in an scout agent using find $AGENTS -d 
+AGENT=$($RUN @scout $AGENT)
+AGENT_DIR=${AGENT#*/} # not shure about the syntaxe
 load_env "$AGENT_DIR/env"
 
-SESSION=${SESSION:-$SAUFIA/context/session}
-if [[ $SESSION != /* ]]; then
-  SESSION=$SAUFIA/$SESSION
-fi
-LLM=${LLM:-$SAUFIA/lib/llm.sh}
-RUN=${RUN:-run.sh}
-SYSTEM=${SYSTEM:-}
-export AGENTS AGENT AGENT_DIR SESSION LLM RUN SYSTEM MODEL HOST API
+# should be done in env
+# SESSION=${SESSION:-$SAUFIA/context/session}
+# if [[ $SESSION != /* ]]; then
+#   SESSION=$SAUFIA/$SESSION
+# fi
+# LLM=${LLM:-$SAUFIA/lib/llm.sh}
+# RUN=${RUN:-run.sh}
+# SYSTEM=${SYSTEM:-}
+# export AGENTS AGENT AGENT_DIR SESSION LLM RUN SYSTEM MODEL HOST API
 
 shift
 cd "$AGENT_DIR"
