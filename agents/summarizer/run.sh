@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (($#)); then input=$*; else input=$(cat); fi
-printf 'Summarize faithfully and concisely:\n\n%s\n' "$input" |
-  "$SAUFIA/bin/saufia" @default
+if (($#)); then printf '%s\n' "$*" | awk -f "$SCRIPT"
+else awk -f "$SCRIPT"
+fi | "$SAUFIA/bin/saufia" @default

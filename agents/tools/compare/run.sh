@@ -3,8 +3,14 @@ set -euo pipefail
 
 left=$1
 if (($# > 1)); then right=$2; else right=$(cat); fi
-left=$(printf '%s' "$left" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '\n' | sort -u)
-right=$(printf '%s' "$right" | tr '[:upper:]' '[:lower:]' | tr -cs '[:alnum:]' '\n' | sort -u)
-common=$(comm -12 <(printf '%s\n' "$left" | sed '/^$/d') <(printf '%s\n' "$right" | sed '/^$/d') | wc -l)
-total=$(printf '%s\n%s\n' "$left" "$right" | sed '/^$/d' | sort -u | wc -l)
-awk -v common="$common" -v total="$total" 'BEGIN { printf "%.3f\n", total ? common / total : 0 }'
+embed() {
+  jq -n --arg model "$EMBED_MODEL" --arg prompt "$1" \
+    '{model: $model, prompt: $prompt}' |
+    curl --fail-with-body --silent --show-error "$HOST/$EMBED_API" -d @-
+}
+
+a=$(embed "$left")
+b=$(embed "$right")
+paste <(jq -r '.embedding[]' <<< "$a") <(jq -r '.embedding[]' <<< "$b") |
+  awk '{ dot += $1 * $2; a += $1 * $1; b += $2 * $2 }
+       END { printf "%.4f\n", a && b ? dot / sqrt(a * b) : 0 }'
