@@ -1,28 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage() {
-  cat < usage.txt
-}
-for F in lib/* ; : . $F ; done -> build the dir there, one function per file / should be a tree / one loop per function max
+SAUFIA=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+export SAUFIA
 
-source_env "$SAUFIA/env" "$SAUFIA"
-normalize_root_paths
-source_env "$SAUFIA/agents/env" "${AGENTS:-$SAUFIA/agents}"
-if [[ -z ${AGENTS:-} ]]; then
-  AGENTS=$SAUFIA/agents
-fi
+source "$SAUFIA/lib/load-env.sh"
+load_env "$SAUFIA/env"
+
+AGENTS=${AGENTS:-$SAUFIA/agents}
 if [[ $AGENTS != /* ]]; then
   AGENTS=$SAUFIA/$AGENTS
 fi
-export AGENTS
+load_env "$AGENTS/env"
 
-resolve_agent "$AGENT"
-AGENT_ROOT=${AGENTS}
-AGENT_DIR=$AGENT_ROOT/$AGENT
-export SAUFIA_AGENT=$AGENT
+if (($# == 0)) || [[ $1 != @* ]]; then
+  printf 'Usage: %s @agent [prompt ...]\n' "$0" >&2
+  exit 2
+fi
 
-RUN=${RUN:-./run.sh}
-RUN_PATH=$RUN
+AGENT=${1#@}
+if [[ ! $AGENT =~ ^[[:alnum:]_-]+$ ]]; then
+  printf 'Invalid agent name: %s\n' "$AGENT" >&2
+  exit 2
+fi
+
+AGENT_DIR=$AGENTS/$AGENT
+if [[ ! -d $AGENT_DIR ]]; then
+  printf 'Agent not found: @%s\n' "$AGENT" >&2
+  exit 1
+fi
+
+load_env "$AGENT_DIR/env"
+
+SESSION=${SESSION:-$SAUFIA/context/session}
+if [[ $SESSION != /* ]]; then
+  SESSION=$SAUFIA/$SESSION
+fi
+LLM=${LLM:-$SAUFIA/lib/llm.sh}
+RUN=${RUN:-run.sh}
+SYSTEM=${SYSTEM:-}
+export AGENTS AGENT AGENT_DIR SESSION LLM RUN SYSTEM MODEL HOST API
+
+shift
 cd "$AGENT_DIR"
-exec bash "$RUN_PATH" "$@"
+exec bash "$RUN" "$@"

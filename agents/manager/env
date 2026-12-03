@@ -1,3 +1,0 @@
-# Trigger priority is descending; ties keep their original order.
-FINAL_AGENT=default
-

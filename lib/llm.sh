@@ -1,7 +1,32 @@
-Should archive last files in a $SESSION/ folder (mv -a $QUERY/raw $SESSION/HISTORY ? + rm $QUERY/*)
-note: $QUERY should be a part of session
-Find a command doing that naturally
+#!/usr/bin/env bash
+set -euo pipefail
 
-jq -Rs --arg model "${MODEL:?}" --rawfile system "${SYSTEM:?}" --argjson stream "$STREAM" \
-    '{$model, $system, prompt: ., $stream}' | tee $QUERY/sent |
-curl --fail-with-body --silent --show-error --no-buffer "$HOST/$API" -d @- | tee $QUERY/raw
+: "${MODEL:?Set MODEL in env}"
+: "${HOST:?Set HOST in env}"
+: "${API:?Set API in env}"
+: "${SESSION:?Set SESSION in env}"
+
+mkdir -p "$SESSION"
+QUERY=$(mktemp -d "$SESSION/query.XXXXXX")
+if (($#)); then
+  printf '%s\n' "$*" > "$QUERY/input"
+else
+  cat > "$QUERY/input"
+fi
+
+SYSTEM_FILE=${SYSTEM:-/dev/null}
+if [[ $SYSTEM_FILE != /dev/null && ! -f $SYSTEM_FILE ]]; then
+  printf 'System prompt not found: %s\n' "$SYSTEM_FILE" >&2
+  exit 1
+fi
+
+jq -n \
+  --arg model "$MODEL" \
+  --rawfile system "$SYSTEM_FILE" \
+  --rawfile prompt "$QUERY/input" \
+  '{model: $model, system: $system, prompt: $prompt, stream: false}' \
+  > "$QUERY/sent"
+
+curl --fail-with-body --silent --show-error \
+  "$HOST/$API" -d @"$QUERY/sent" > "$QUERY/raw"
+jq -er '.response' "$QUERY/raw"

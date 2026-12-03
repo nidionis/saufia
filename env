@@ -1,35 +1,6 @@
-SAUFIA=$(dirname $0)
-CONTEXT=$SAUFIA/context
-SESSION=$CONTEXT/session
-QUERY=$SESSION/query
-LAST_QUERY=$QUERY/raw
-STACK=$QUERY/stack
-LLM=$SAUFIA/lib/llm.sh
+AGENTS=${AGENTS:-$SAUFIA/agents}
+SESSION=${SESSION:-$SAUFIA/context/session}
 
-MODEL=qwen2.5-coder:1.5b
-PORT=11434
-HOST=http://127.0.0.1:$PORT
-API=api/generate
-STREAM=false
-
-# to implement
-NUM_PREDICT=-1	# Nombre max de tokens générés (-1 = illimité)
-NUM_CTX=-1	# Taille de la fenêtre de contexte (tokens d'entrée + sortie)
-NUM_BATCH=-1	# Tokens traités par batch (perf, pas qualité)
-SAMPLING=-1 # (aléatoire)
-TEMPERATURE	# 0 = déterministe, 1+ = créatif. Contrôle la "platitude" de la distribution
-TOP_K=-1	# N'considerer que les K tokens les plus probables
-TOP_P=-1	# Noyau cumulatif : considère les tokens jusqu'à P% de probabilité cumulée
-MIN_P=-1	# Coupe les tokens sous P% de probabilité du meilleur token
-TYPICAL_P=-1	# Échantillonnage par typicality (filtre les tokens "atypiques")
-MIROSTAT=-1	# 0/1/2 : ajuste auto la perplexité cible (1 = simple, 2 = multi-thread)
-MIROSTAT_TAU=-1	# Cible de perplexité (défaut 5.0)
-MIROSTAT_ETA=-1	# Taux d'apprentissage de mirostat
-REPEAT_LAST_N=-1	# Fenêtre de tokens à surveiller pour les répétitions
-REPEAT_PENALTY=-1	# Pénalité multiplicative sur les tokens déjà vus
-PRESENCE_PENALTY=-1	# Pénalité si le token est apparu au moins 1 fois (0.0–2.0)
-FREQUENCY_PENALTY=-1	# Pénalité proportionnelle au nombre d'occurrences (0.0–2.0)
-STOP=_STOP_	# Liste de chaînes qui coupent la génération immédiatement
-
-CONSOLID_NAME=${CONSOLID_NAME-:.digest}
-CONSOLID_DIR=${CONSOLID_DIR-:$CONSOLID_NAME}
+MODEL=${MODEL:-qwen2.5-coder:1.5b}
+HOST=${HOST:-http://127.0.0.1:11434}
+API=${API:-api/generate}
