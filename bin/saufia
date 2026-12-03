@@ -4,7 +4,13 @@ set -euo pipefail
 SAUFIA=${SAUFIA:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 export SAUFIA
 source "$SAUFIA/lib/load-env.sh"
+source "$SAUFIA/lib/models.sh"
 load_env "$SAUFIA/env"
+
+if [[ ${1:-} == --models ]]; then
+  list_models
+  exit
+fi
 
 AGENTS=${AGENTS:-$SAUFIA/agents}
 [[ $AGENTS == /* ]] || AGENTS=$SAUFIA/$AGENTS

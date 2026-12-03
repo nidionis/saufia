@@ -19,7 +19,8 @@ under `CONTEXT` using Ollama embeddings (`all-minilm` by default), then passes
 the best match through `digester` and `summarizer`. The summarizer builds its
 prompt with `awk` and a file in `agents/summarizer/prompts/`; its 0.5B default
 model is asked for 1-5 sentences, about 2% of the input. Install models with
-`ollama pull all-minilm` and `ollama pull qwen2.5:0.5b`.
+`ollama pull all-minilm` and `ollama pull qwen2.5-coder:0.5b`. List installed
+models with `./bin/saufia --models`.
 
 Set `MODEL`, `EMBED_MODEL`, `HOST`, `API`, `SESSION`, or `CONTEXT` in the root
 `env` file or environment. Override `EMBED_API` for another Ollama embeddings
