@@ -18,7 +18,12 @@ export AGENTS
 load_env "$AGENTS/env"
 
 AGENT=${1#@}
-AGENT_DIR=$(find "$AGENTS" -type d -path "$AGENTS/$AGENT" -print -quit)
+AGENT_DIR=$(find "$AGENTS" -type d -name $AGENT)
+if [ -z $AGENT_DIR ] ; then
+	AGENT_DIR=$(find "$AGENTS" -type d -regex ".*$AGENT.*")
+	echo "do you mean : @${AGENT_DIR##*/t} ?"
+fi
+
 export AGENT AGENT_DIR
 load_env "$AGENT_DIR/env"
 
@@ -27,6 +32,7 @@ RUN=${RUN:-run.sh}
 SYSTEM=${SYSTEM:-}
 [[ -z $SYSTEM || $SYSTEM == /* ]] || SYSTEM=$AGENT_DIR/$SYSTEM
 export SYSTEM
+
 
 shift
 export ORIGINAL_PWD=$PWD
