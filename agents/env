@@ -1,2 +1,3 @@
 RUN=run.sh
 COMPARE_AGENT=compare
+ROUTING_FILE=route
