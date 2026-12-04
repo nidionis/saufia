@@ -1,9 +1,13 @@
-#!/usr/bin/bash
-
-: . ./env
-echo $ROUTE
+#!/usr/bin/env bash
+set -euo pipefail
 
 F=$1
-echo "[$F]" >> $ROUTE
-[[ -f $F ]] && $SUMMARIZER $F >> "$ROUTE"
-[[ -d $F ]] && $SUMMARIZER $F/$DIGEST_DIR/route >> "$ROUTE"
+[[ ${F##*/} == "$ROUTING_FILE" ]] && exit 0
+
+if [[ -f $F ]]; then
+	printf '\n[%s]\n' "${F##*/}"
+	cat "$F"
+elif [[ -d $F && -f $F/$ROUTING_FILE ]]; then
+	printf '\n[%s/%s]\n' "${F##*/}" "$ROUTING_FILE"
+	cat "$F/$ROUTING_FILE"
+fi
