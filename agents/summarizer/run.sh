@@ -1,10 +1,6 @@
-# Arguments or stdin -> SCRIPT (PRE, CONTEXT, input, POST) -> Ollama -> stdout.
+#!/usr/bin/env bash
 set -euo pipefail
 
-: . env
-
-CMD="ots -r $RATIO"
-
-if (($#)); then printf '%s\n' "$*" | $CMD # may bug
-else $CMD
-fi
+if (($#)); then printf '%s\n' "$*" | awk -f "$SCRIPT"
+else awk -f "$SCRIPT"
+fi | bash "$LLM"

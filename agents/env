@@ -1,9 +1,2 @@
-# Core defaults. Agent env files are loaded from shallow to deep; deeper values
-# override earlier values. Script and prompt paths are relative to the agent.
-PRIORITY=0
-
-RUN=./run.sh
-SCRIPT=./script.awk
-SYSTEM=./prompts/system
-PRE=./prompts/pre
-POST=./prompts/post
+RUN=run.sh
+COMPARE_AGENT=compare

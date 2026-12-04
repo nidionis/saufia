@@ -1,1 +1,3 @@
-RATIO=2
+SCRIPT=script.awk
+PROMPT=prompts/pre
+MODEL=qwen3:0.6b

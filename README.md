@@ -1,62 +1,53 @@
 # Saufia
 
-Saufia is a small Bash agent runner. An agent is a directory under `agents/`
-with an `env` file and/or a `run.sh`, prompt, or input-formatting script. Agents
-can call other agents through `bin/saufia`; `@manager` expands trigger tokens
-and sends the resulting request to `@default`.
+Saufia runs small, composable shell agents. Each agent is a directory under
+`agents/` with an `env` file and a `run.sh` script. Agents can call one another
+through `bin/saufia`; configuration is imported from the project, the agent
+defaults, and then the selected agent.
 
 ## Run
 
 ```bash
-printf '%s\n' 'Explain this repository' | ./bin/saufia @manager
-./bin/saufia @summarizer 'Summarize these notes ...'
+printf '%s\n' 'Explain this project' | ./bin/saufia @manager
+./bin/saufia @default 'Summarize these notes'
 ./bin/saufia @dredger 'What does the project say about configuration?'
 ```
 
-LLM-backed agents use Ollama's generate endpoint. The defaults are configured
-in `agents/env` (`HOST`, `API`, `MODEL`, and `STREAM`); `jq`, `curl`, `awk`,
-`bash`, and `rg` are used by the built-ins. The manager and factory can be
-tested without Ollama.
+`manager` replaces `@agent request` sections (ending at punctuation) with that
+agent's result, then calls `FINAL_AGENT` (default: `default`). `digester`
+builds bottom-up summaries under `.digest/`; `dredger` routes through them
+using Ollama embeddings, then returns the best source file. Build digests
+before searching with `./bin/saufia @digester ./context`.
+The shared `lib/llm.sh` uses per-agent `MODEL`, `API`, `BODY`, and `RESULT`
+settings; each agent can change its endpoint and request shape in `env`.
 
-## Built-in agent tree
+The summarizer builds its prompt with `awk` and a file in
+`agents/summarizer/prompts/`; the default coding model is
+`qwen2.5-coder:1.5b`. Install models with `ollama pull all-minilm` and
+`ollama pull qwen2.5-coder:1.5b`. List installed models with
+`./bin/saufia --models`.
 
-- `manager` finds `@agent` tokens
-  replaces it with the
-  agent's result, and recursively expands triggers returned by that agent.
-  Active agents form a `SAUFIA_STACK`; cycles and excessive nesting fail
-  explicitly. The final expanded request is passed to `FINAL_AGENT` (default:
-  `default`).
-- `dredger` searches the configured local context directory for query terms,
-  then calls `digester`.
-- `digester` selects useful facts and calls `summarizer`.
-- `summarizer` produces a concise, faithful summary for a downstream agent.
-- `default` is the general-purpose final response agent.
+Set `MODEL`, `EMBED_MODEL`, `HOST`, `API`, `SESSION`, or `CONTEXT` in the root
+`env` file or environment. Override `EMBED_API` for another Ollama embeddings
+endpoint. Each LLM request is saved under `SESSION` with its input, sent
+request, and raw response. `jq` and `curl` are required for LLM-backed agents.
 
-The dredger searches `CONTEXT` from the repository-level `env` file by default.
-Set `SEARCH_ROOT` in `agents/dredger/env` to use another local knowledge
-directory. It returns paths with matching lines to the digesting chain; it
-does not crawl the network.
+## Add an agent
 
-## Agent configuration and factory
-
-Configuration is sourced from the repository `env`, `agents/env`, and then
-each `env` file along the selected agent path. Values loaded deeper in the
-tree override earlier values. `DIR` names the directory whose `env` is being
-loaded. Runtime paths such as `RUN`, `SCRIPT`, `SYSTEM`, `PRE`, and `POST` are
-relative to the selected agent directory; absolute paths also work.
-
-An agent's `run.sh` receives arguments or stdin and writes its result to
-stdout. A prompt-based agent can use the factory template's `script.awk` to
-assemble `PRE`, an optional `PROMPT_CONTEXT` file, input, and `POST` before
-sending it to Ollama. `@factory` refuses to overwrite an existing agent:
+Copy any existing agent directory and edit its files:
 
 ```bash
-./bin/saufia @factory reviewer \
-  'prompts/system=Review changes for correctness and clarity.'
+cp -R agents/default agents/reviewer
 ```
-reimplement @factory the simplest way possible
 
-Factory names and override paths are relative and cannot escape the agent
-tree. Generated agents are ignored by Git; the built-in agents and factory
-templates are tracked.
+An agent's `run.sh` receives command-line arguments or stdin and writes its
+result to stdout. Scripts can compose agents by calling the runner:
 
+```bash
+result=$(printf '%s' "$input" | "$SAUFIA/bin/saufia" @default)
+```
+
+Put agent-specific settings in its `env` file. They override values from the
+root `env` and `agents/env`; `RUN` defaults to `run.sh`. `SYSTEM` paths are
+relative to the selected agent directory. Copy and adapt any agent as a
+template; each `run.sh` can call other agents through `bin/saufia`.

@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s extglob
 
-build/have a list
-TRIGGERS[$AGENT]
-if triggered , call an extractor.sh in the dedicated agent folder
-(By default 
-select from next triggered word to one of the next STOP_CHARS (",.;?\n\r") in tools/extractor/defaul but a script in the called agent should have priority)
+if (($#)); then text=$*; else text=$(cat); fi
+pattern="@([[:alnum:]_/-]+)[[:space:]]+([^${STOP_CHARS}]+)"
 
-Then call a script $PERSONALITY (a file in $SAUFIA/personality/ folder) using commands type
-	$RUN @dredger -> build a $QUERY/context by linking files from $CONTEXT reach (the leaf and the path)
+while [[ $text =~ $pattern ]]; do
+  match=${BASH_REMATCH[0]}
+  agent=${BASH_REMATCH[1]}
+  [[ $agent == manager ]] && break
+  request=${BASH_REMATCH[2]}
+  request=${request##+([[:space:]])}
+  request=${request%%+([[:space:]])}
+  result=$(printf '%s\n' "$request" | "$SAUFIA/bin/saufia" "@$agent")
+  text=${text/"$match"/"$result"}
+done
 
-	$RUN @contextualizer (an agent to build that preprompt (prompts/pre) "using thi context : $(find $QUERY/context -type f -exec echo {} && cat {} \;) (use right syntax) the user prompted : " / ) | $RUN @default
-
-
+printf '%s\n' "$text" | "$SAUFIA/bin/saufia" "@$FINAL_AGENT"

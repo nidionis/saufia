@@ -1,7 +1,22 @@
-Should archive last files in a $SESSION/ folder (mv -a $QUERY/raw $SESSION/HISTORY ? + rm $QUERY/*)
-note: $QUERY should be a part of session
-Find a command doing that naturally
+#!/usr/bin/env bash
+set -euo pipefail
 
-jq -Rs --arg model "${MODEL:?}" --rawfile system "${SYSTEM:?}" --argjson stream "$STREAM" \
-    '{$model, $system, prompt: ., $stream}' | tee $QUERY/sent |
-curl --fail-with-body --silent --show-error --no-buffer "$HOST/$API" -d @- | tee $QUERY/raw
+mkdir -p "$QUERY"
+QUERY_DIR=$(mktemp -d "$QUERY/request.XXXXXX")
+if (($#)); then
+  printf '%s\n' "$*" > "$QUERY_DIR/input"
+else
+  cat > "$QUERY_DIR/input"
+fi
+
+BODY=${BODY:-'{model:$model,system:$system,prompt:$prompt,stream:false}'}
+jq -n \
+  --arg model "$MODEL" \
+  --rawfile system "${SYSTEM:-/dev/null}" \
+  --rawfile prompt "$QUERY_DIR/input" \
+  "$BODY" \
+  > "$QUERY_DIR/sent"
+
+curl --fail-with-body --silent --show-error \
+  "$HOST/$API" -d @"$QUERY_DIR/sent" > "$QUERY_DIR/raw"
+jq -er "${RESULT:-.response}" "$QUERY_DIR/raw"

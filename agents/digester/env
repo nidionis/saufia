@@ -1,1 +1,1 @@
-SCRIPT=script.sh
+DIGEST_DIR=${DIGEST_DIR:-.digest}

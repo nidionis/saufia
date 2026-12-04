@@ -1,28 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage() {
-  cat < usage.txt
-}
-for F in lib/* ; : . $F ; done -> build the dir there, one function per file / should be a tree / one loop per function max
+SAUFIA=${SAUFIA:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+export SAUFIA
+source "$SAUFIA/lib/load-env.sh"
+source "$SAUFIA/lib/models.sh"
+load_env "$SAUFIA/env"
 
-source_env "$SAUFIA/env" "$SAUFIA"
-normalize_root_paths
-source_env "$SAUFIA/agents/env" "${AGENTS:-$SAUFIA/agents}"
-if [[ -z ${AGENTS:-} ]]; then
-  AGENTS=$SAUFIA/agents
+if [[ ${1:-} == --models ]]; then
+  list_models
+  exit
 fi
-if [[ $AGENTS != /* ]]; then
-  AGENTS=$SAUFIA/$AGENTS
-fi
+
+AGENTS=${AGENTS:-$SAUFIA/agents}
+[[ $AGENTS == /* ]] || AGENTS=$SAUFIA/$AGENTS
 export AGENTS
+load_env "$AGENTS/env"
 
-resolve_agent "$AGENT"
-AGENT_ROOT=${AGENTS}
-AGENT_DIR=$AGENT_ROOT/$AGENT
-export SAUFIA_AGENT=$AGENT
+AGENT=${1#@}
+AGENT_DIR=$(find "$AGENTS" -type d -name $AGENT)
+if [ -z $AGENT_DIR ] ; then
+	AGENT_DIR=$(find "$AGENTS" -type d -regex ".*$AGENT.*")
+	echo "do you mean : @${AGENT_DIR##*/t} ?"
+fi
 
-RUN=${RUN:-./run.sh}
-RUN_PATH=$RUN
+export AGENT AGENT_DIR
+load_env "$AGENT_DIR/env"
+
+RUN=${RUN:-run.sh}
+# Should be done using env files, not here
+SYSTEM=${SYSTEM:-}
+[[ -z $SYSTEM || $SYSTEM == /* ]] || SYSTEM=$AGENT_DIR/$SYSTEM
+export SYSTEM
+
+
+shift
+export ORIGINAL_PWD=$PWD
 cd "$AGENT_DIR"
-exec bash "$RUN_PATH" "$@"
+exec bash "$RUN" "$@"
