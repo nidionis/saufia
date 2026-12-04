@@ -1,3 +1,5 @@
+SAUFIA=$HOME/.svr/saufia
+EXEC=$SAUFIA/bin/saufia
 AGENTS=${AGENTS:-$SAUFIA/agents}
 CONTEXT=${CONTEXT:-$SAUFIA/context}
 SESSION=${SESSION:-$SAUFIA/context/session}

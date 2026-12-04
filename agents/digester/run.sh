@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root=${1:-$CONTEXT}
-bash "$AGENT_DIR/files.sh" "$root"
-bash "$AGENT_DIR/directories.sh" "$root"
+find $CONTEXT -depth -type d -name $DIGEST_DIR -exec rm -rf {} \; 
+find $CONTEXT -depth -type d -exec bash $AGENT_DIR/directories.sh {} \; 
+

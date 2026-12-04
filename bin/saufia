@@ -23,10 +23,12 @@ export AGENT AGENT_DIR
 load_env "$AGENT_DIR/env"
 
 RUN=${RUN:-run.sh}
+# Should be done using env files, not here
 SYSTEM=${SYSTEM:-}
 [[ -z $SYSTEM || $SYSTEM == /* ]] || SYSTEM=$AGENT_DIR/$SYSTEM
 export SYSTEM
 
 shift
+export ORIGINAL_PWD=$PWD
 cd "$AGENT_DIR"
 exec bash "$RUN" "$@"

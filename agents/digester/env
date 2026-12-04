@@ -1,2 +1,1 @@
 DIGEST_DIR=${DIGEST_DIR:-.digest}
-SUMMARIZER=${SUMMARIZER:-@summarizer}
