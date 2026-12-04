@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SAUFIA=${SAUFIA:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
+SAUFIA=$HOME/.svr/saufia
 export SAUFIA
 source "$SAUFIA/lib/load-env.sh"
 source "$SAUFIA/lib/models.sh"
