@@ -1,33 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 shopt -s dotglob
-shopt -s nullglob
 
-SRC=$1
+SRC="$1";
 DEST_DIR="${SRC}/$DIGEST_DIR"
-ROUTING_FILE=${ROUTING_FILE:-route}
-mkdir -p "$DEST_DIR"
+SUMMARIZER="ots -r 2"
+#SUMMARIZER="$EXEC @summarizer "$(cat $F)"
 
-for F in "$SRC"/*; do
-	[[ ${F##*/} == "$DIGEST_DIR" ]] && continue
+mkdir -p $DEST_DIR
+
+for F in $SRC/* ; do
 	DEST="$DEST_DIR/${F##*/}"
-	if [[ -d $F ]]; then
-		ln -sfn "$F/$DIGEST_DIR" "$DEST"
+	if [ "${DEST##*/}" == "$DIGEST_DIR" ] ; then continue ; fi
+	if [ -d $F ] ; then
+		ln -sfn $F/$DIGEST_DIR $DEST
 	else
-		ots -r 2 "$F" > "$DEST"
+		$SUMMARIZER "$F" > $DEST
 	fi
 done
 
-ROUTE="$DEST_DIR/$ROUTING_FILE"
-ROUTE_INPUT=$(mktemp)
-ROUTE_OUTPUT=
-trap 'rm -f "$ROUTE_INPUT" ${ROUTE_OUTPUT:+"$ROUTE_OUTPUT"}' EXIT
+ROUTE=${ROUTE:-$DEST_DIR/route}
+rm -f $ROUTE
 
-export ROUTE ROUTE_INPUT ROUTING_FILE
-find "$DEST_DIR" -mindepth 1 -maxdepth 1 -exec bash "$AGENT_DIR/routing.sh" {} \;
-
-ROUTE_OUTPUT=$(mktemp "$DEST_DIR/.${ROUTING_FILE}.XXXXXX")
-if [[ -s $ROUTE_INPUT ]]; then
-	ots -r 2 "$ROUTE_INPUT" > "$ROUTE_OUTPUT"
-fi
-mv "$ROUTE_OUTPUT" "$ROUTE"
+export ROUTE SUMMARIZER
+find $DEST_DIR -depth -exec bash ./routing.sh {} \;

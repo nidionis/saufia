@@ -15,10 +15,9 @@ printf '%s\n' 'Explain this project' | ./bin/saufia @manager
 
 `manager` replaces `@agent request` sections (ending at punctuation) with that
 agent's result, then calls `FINAL_AGENT` (default: `default`). `digester`
-builds bottom-up summaries under `.digest/`, including a `route` summary for
-each directory that combines direct file digests and child route summaries.
-`dredger` follows those routes using Ollama embeddings, then returns the best
-source file. Build digests before searching with `./bin/saufia @digester ./context`.
+builds bottom-up summaries under `.digest/`; `dredger` routes through them
+using Ollama embeddings, then returns the best source file. Build digests
+before searching with `./bin/saufia @digester ./context`.
 The shared `lib/llm.sh` uses per-agent `MODEL`, `API`, `BODY`, and `RESULT`
 settings; each agent can change its endpoint and request shape in `env`.
 
